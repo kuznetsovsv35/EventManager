@@ -1,5 +1,4 @@
 using System.Net;
-//using System.Net.Http.Json;
 using Common.Tests;
 using EventsService.Application.DTO;
 using Microsoft.AspNetCore.Mvc;
