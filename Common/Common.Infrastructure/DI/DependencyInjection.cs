@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Http.Json;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -16,7 +16,7 @@ public static class DependencyInjection
                 new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
         });
 
-        builder.Services.AddSingleton(p => p.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions);
+        builder.Services.AddSingleton(p => p.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions);
 
         return builder;
     }

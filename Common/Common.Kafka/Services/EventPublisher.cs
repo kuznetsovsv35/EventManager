@@ -4,7 +4,10 @@ using Microsoft.Extensions.Logging;
 
 namespace Common.Kafka.Services;
 
-public class EventPublisher(IEventPublisherConfig config, ILogger<EventPublisher> logger) : IEventPublisher, IDisposable
+public class EventPublisher(
+    IEventPublisherConfig config, 
+    JsonSerializerOptions jsonSerializerOptions,
+    ILogger<EventPublisher> logger) : IEventPublisher, IDisposable
 {
     readonly IProducer<string, string> _producer = new ProducerBuilder<string, string>(new ProducerConfig
     {
@@ -27,7 +30,7 @@ public class EventPublisher(IEventPublisherConfig config, ILogger<EventPublisher
         if (_disposed)
             throw new ObjectDisposedException(_producer?.GetType().Name);
 
-        var json = JsonSerializer.Serialize(message);
+        var json = JsonSerializer.Serialize(message, jsonSerializerOptions);
         var msg = new Message<string, string>
         {
             Key = keyFactory(),
