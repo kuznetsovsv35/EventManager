@@ -100,7 +100,7 @@ services:
       ConnectionStrings__Default: "Host=events-db;Database=events;Username=postgres;Password=postgres"
       Kafka__BootstrapServers: "kafka:29092"
       Kafka__Topic: "booking-action"
-      Kafka__ConsumerGroup: "events-ap"
+      Kafka__ConsumerGroup: "events-api"
       Jwt__Issuer: "Events-API"
       Jwt__Audience: "Events-API-Clients"
       Jwt__AccessTokenExpiredAfter: "15"
