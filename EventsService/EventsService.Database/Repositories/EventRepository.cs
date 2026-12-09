@@ -27,15 +27,20 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
         return @event;
     }
 
-    async Task<Event?> IEventRepository.UpdateEventAsync(Event @event, CancellationToken cancellation)
+    async Task<Event?> IEventRepository.UpdateEventAsync(Guid id, Action<Event> update, CancellationToken cancellation)
     {
-        dbContext.Events.Update(@event);
-        return (await dbContext.SaveChangesAsync(cancellation) > 0) ? @event : null;
+        if (await dbContext.Events.FindAsync([id], cancellation) is Event e)
+        {
+            update(e);
+            await dbContext.SaveChangesAsync(cancellation);
+            return e;
+        }
+        return null;
     }
 
     public async Task<Event?> DeleteEventAsync(Guid id, CancellationToken cancellation)
     {
-        if (await dbContext.Events.FindAsync(id, cancellation) is Event @event)
+        if (await dbContext.Events.FindAsync([id], cancellation) is Event @event)
         {
             dbContext.Events.Remove(@event);
             return (await dbContext.SaveChangesAsync(cancellation) > 0) ? @event : null;

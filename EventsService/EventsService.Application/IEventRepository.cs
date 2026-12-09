@@ -34,7 +34,7 @@ public interface IEventRepository
     /// <param name="event"></param>
     /// <param name="cancellation"></param>
     /// <returns></returns>
-    Task<Event?> UpdateEventAsync(Event @event, CancellationToken cancellation);
+    Task<Event?> UpdateEventAsync(Guid id, Action<Event> update, CancellationToken cancellation);
     /// <summary>
     /// Удаляет событие по идентификатору.
     /// </summary>

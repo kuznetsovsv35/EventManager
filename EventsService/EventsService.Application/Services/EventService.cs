@@ -97,12 +97,9 @@ public class EventService(
     {
         await appAuthorization.AuthorizeAsync(this, Policy.ModifyEvent, cancellation);
 
-        if (await repository.GetEventAsync(id, cancellation) is Event e)
-        {
-            data.Update(e);
-            await repository.UpdateEventAsync(e, cancellation);
-            return e.ToOutputData();
-        }
+        if (await repository.UpdateEventAsync(id, e => data.Update(e), cancellation) is Event updated)
+            return updated.ToOutputData();
+
         throw new EventNotFoundException(id, nameof(id));
     }
 }

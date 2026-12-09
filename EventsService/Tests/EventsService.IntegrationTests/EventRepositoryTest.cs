@@ -61,13 +61,16 @@ public class EventRepositoryTest(ContainerWrapper testContainer) : DatabaseTestB
         // When
         await using var workContext = CreateDbContext();
         IEventRepository workRepository = new EventRepository(workContext);
-        Event modified = (await workRepository.GetEventAsync(@event.Id, CancellationToken.None))!;
-        modified.Title = "New Title";
-        modified.Description = "New Description";
-        modified.StartAt = @event.StartAt.AddHours(2);
-        modified.EndAt = @event.EndAt.AddHours(2);
-        await workRepository.UpdateEventAsync(modified, CancellationToken.None);
-        var infoModified = modified.ToOutputData();
+        
+        Event? modified = await workRepository.UpdateEventAsync(@event.Id, e =>
+        {
+            e.Title = "New Title";
+            e.Description = "New Description";
+            e.StartAt = @event.StartAt.AddHours(2);
+            e.EndAt = @event.EndAt.AddHours(2);
+        }, CancellationToken.None);
+        
+        var infoModified = modified?.ToOutputData();
 
         // Then
         await using var verifyContext = CreateDbContext();
