@@ -12,7 +12,10 @@ public class EventOutputData() : EventInputData()
     public Guid Id { get; internal init; }
 
     [JsonInclude]
-    public int AvailableSeats { get; internal set; }
+    public int AvailableSeats { get; internal init; }
+
+    [JsonInclude]
+    public decimal FillRate { get; internal init; }
 
     public override bool Equals(object? obj)
     {
@@ -22,6 +25,7 @@ public class EventOutputData() : EventInputData()
         if (obj is EventOutputData outputData)
             return Id == outputData.Id
                 && AvailableSeats == outputData.AvailableSeats
+                && Math.Abs(FillRate - outputData.FillRate) <= 0.005m
                 && base.Equals((EventInputData)obj);
 
         return base.Equals(obj);

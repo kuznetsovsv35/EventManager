@@ -40,5 +40,6 @@ public static class Extensions
             EndAt = e.EndAt,
             TotalSeats = e.TotalSeats,
             AvailableSeats = e.AvailableSeats,
+            FillRate = e.FillRate,
         };
 }
