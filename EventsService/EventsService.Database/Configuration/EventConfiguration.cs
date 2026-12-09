@@ -26,7 +26,7 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
             .HasColumnType("NUMERIC(5,2)")
             .HasComputedColumnSql
             (
-                $@"""{nameof(Event.ReservedSeats)}"" * 100.0 / ""{nameof(Event.TotalSeats)}""", 
+                $@"COALESCE(""{nameof(Event.ReservedSeats)}"" * 100.0 / NULLIF(""{nameof(Event.TotalSeats)}"", 0), 0)", 
                 stored: true
             )
             .ValueGeneratedOnAddOrUpdate()
