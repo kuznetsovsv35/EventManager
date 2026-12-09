@@ -1,5 +1,6 @@
 using EventsService.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace EventsService.Database.Configuration;
@@ -20,9 +21,21 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(e => e.EndAt).IsRequired();
         builder.Property(e => e.TotalSeats).IsRequired();
         builder.Property(e => e.ReservedSeats).IsRequired().HasDefaultValue(0);
+        
+        builder.Property(e => e.FillRate)
+            .HasColumnType("NUMERIC(5,2)")
+            .HasComputedColumnSql
+            (
+                $@"""{nameof(Event.ReservedSeats)}"" * 100.0 / ""{nameof(Event.TotalSeats)}""", 
+                stored: true
+            )
+            .ValueGeneratedOnAddOrUpdate()
+            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Ignore);
+        
         builder.Ignore(e => e.AvailableSeats);
 
         builder.HasKey(e => e.Id);
         builder.HasIndex(e => e.StartAt).IsDescending().HasDatabaseName("IX_Events_StartAt_Desc");
+        builder.HasIndex(e => e.FillRate).IsDescending().HasDatabaseName("IX_Events_FillRate_Desc");
     }
 }
