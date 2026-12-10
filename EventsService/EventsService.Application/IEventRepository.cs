@@ -9,7 +9,7 @@ namespace EventsService.Application;
 public interface IEventRepository
 {
     /// <summary>
-    /// Возвращает объект для получения списка объект (опционально фильтр)
+    /// Возвращает объект для получения списка событий (опционально фильтр)
     /// </summary>
     /// <param name="filter"></param>
     /// <returns></returns>
@@ -52,4 +52,10 @@ public interface IEventRepository
         Guid bookingId,
         Guid EventId, Guid userId,
         Func<EventBooking, bool> action, CancellationToken cancellation);
+    /// <summary>
+    /// Возвращает объект для получения популярных событий по убыванию коэффициента заполнения.
+    /// </summary>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    IAsyncEnumerable<Event> GetTopEventsByFillRate();
 }

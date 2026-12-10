@@ -23,8 +23,8 @@ services:
     container_name: eventapi-redis
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
+      interval: 10s
+      timeout: 10s
       retries: 10
 
   users-db:

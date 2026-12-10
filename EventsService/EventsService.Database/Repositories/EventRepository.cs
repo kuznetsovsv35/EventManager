@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
 using EventsService.Application;
 using EventsService.Domain;
-using EventsService.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace EventsService.Database.Repositories;
@@ -16,9 +15,8 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
         return dbContext.Events.AsNoTracking().Where(filter).OrderByDescending(e => e.StartAt);
     }
 
-    Task<Event?> IEventRepository.GetEventAsync(Guid id, CancellationToken cancellation)
-        => dbContext.Events.AsNoTracking().SingleOrDefaultAsync(e => e.Id == id, cancellation);
-
+    Task<Event?> IEventRepository.GetEventAsync(Guid id, CancellationToken cancellation) 
+        => _getEventById.Invoke(dbContext, id, cancellation);
 
     async Task<Event> IEventRepository.AddEventAsync(Event @event, CancellationToken cancellation)
     {
@@ -69,4 +67,14 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
             await dbContext.SaveChangesAsync(cancellation);
         }
     }
+
+    IAsyncEnumerable<Event> IEventRepository.GetTopEventsByFillRate() 
+        => _topQuery.Invoke(dbContext, 10);
+
+    static readonly Func<EventsDbContext, int, IAsyncEnumerable<Event>> _topQuery = 
+        EF.CompileAsyncQuery((EventsDbContext db, int count) => db.Events.AsNoTracking().OrderByDescending(e => e.FillRate).Take(count));
+
+    static readonly Func<EventsDbContext, Guid, CancellationToken, Task<Event?>> _getEventById =
+        EF.CompileAsyncQuery((EventsDbContext db, Guid id, CancellationToken cancellation) => db.Events.AsNoTracking().SingleOrDefault(e => e.Id == id));
+
 }
