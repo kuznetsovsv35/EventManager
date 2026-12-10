@@ -1,14 +1,15 @@
-using Microsoft.Extensions.Configuration;
+using System.ComponentModel.DataAnnotations;
 
 namespace Common.Kafka.Configuration;
 
-public class ConfigBase(IConfiguration config)
+public class ConfigBase
 {
-    static readonly string _serversKey = $"{nameof(Kafka)}:{nameof(BootstrapServers)}";
-    static readonly string _topicKey = $"{nameof(Kafka)}:{nameof(Topic)}";
+    [Required]
+    [MinLength(1)]
+    public string BootstrapServers { get; set; } = string.Empty;
 
-    public string BootstrapServers { get; set; } = config[_serversKey]
-        ?? throw new InvalidOperationException($@"""{_serversKey}"" configuration key is required");
-    public string Topic { get; } = config[_topicKey] ?? throw new InvalidOperationException($"{_topicKey} is required");
+    [Required]
+    [MinLength(1)]
+    public string Topic { get; set; } = string.Empty;
 }
 

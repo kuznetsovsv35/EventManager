@@ -1,21 +1,25 @@
 using System.Text.Json;
+using Common.Kafka.Configuration;
 using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Common.Kafka.Services;
 
 public class EventPublisher(
-    IEventPublisherConfig config, 
+    IOptions<EventPublisherConfig> config, 
     JsonSerializerOptions jsonSerializerOptions,
     ILogger<EventPublisher> logger) : IEventPublisher, IDisposable
 {
     readonly IProducer<string, string> _producer = new ProducerBuilder<string, string>(new ProducerConfig
     {
-        BootstrapServers = config.BootstrapServers,
+        BootstrapServers = config.Value.BootstrapServers,
         Acks = Acks.All,
     }).Build();
-    bool _disposed = false;
 
+    readonly string _topic = config.Value.Topic;
+
+    bool _disposed = false;
     public void Dispose()
     {
         if (_disposed)
@@ -46,9 +50,9 @@ public class EventPublisher(
 
     public Task PublishAsync<T>(T message, Func<string> keyFactory, CancellationToken cancellation)
     {
-        if (string.IsNullOrWhiteSpace(config.Topic))
+        if (string.IsNullOrWhiteSpace(_topic))
             throw new InvalidOperationException("Invalid destination topic");
 
-        return PublishAsync(config.Topic, message, keyFactory, cancellation);
+        return PublishAsync(_topic, message, keyFactory, cancellation);
     }
 }

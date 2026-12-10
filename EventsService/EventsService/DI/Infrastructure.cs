@@ -19,7 +19,7 @@ public static partial class DependencyInjection
             .ConfigureDatabase<EventsDbContext>(config, environment.IsDevelopment())
             .AddScoped<IPaginator<Event>, PaginateService<Event>>()
             .AddScoped<IEventRepository, EventRepository>()
-            .ConfigureKafka(config)
+            .ConfigureKafka()
             .AddControllers().ConfigureJsonSerializer().Services
             .AddHealthChecks()
             .AddNpgSql(config.GetConnectionString("Default")!).Services;

@@ -1,10 +1,10 @@
-using Microsoft.Extensions.Configuration;
+using System.ComponentModel.DataAnnotations;
 
 namespace Common.Kafka.Configuration;
 
-public class EventConsumerConfig<T>(IConfiguration config) : ConfigBase(config), IEventConsumerConfig<T>
+public class EventConsumerConfig<T> : ConfigBase
 {
-    static readonly string _groupKey = $"{nameof(Kafka)}:{nameof(ConsumerGroup)}"; 
-
-    public string ConsumerGroup { get; } = config[_groupKey] ?? throw new InvalidOperationException($"{_groupKey} is required");
+    [Required]
+    [MinLength(1)]
+    public string ConsumerGroup { get; set; } = string.Empty;
 }
