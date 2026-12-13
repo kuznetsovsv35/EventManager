@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using EventsService.Application;
+using EventsService.Database.Private;
 using EventsService.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,7 +17,7 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
     }
 
     Task<Event?> IEventRepository.GetEventAsync(Guid id, CancellationToken cancellation) 
-        => _getEventById.Invoke(dbContext, id, cancellation);
+        => dbContext.GetEventById(id, cancellation);
 
     async Task<Event> IEventRepository.AddEventAsync(Event @event, CancellationToken cancellation)
     {
@@ -68,13 +69,7 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
         }
     }
 
-    IAsyncEnumerable<Event> IEventRepository.GetTopEventsByFillRate() 
-        => _topQuery.Invoke(dbContext, 10);
-
-    static readonly Func<EventsDbContext, int, IAsyncEnumerable<Event>> _topQuery = 
-        EF.CompileAsyncQuery((EventsDbContext db, int count) => db.Events.AsNoTracking().OrderByDescending(e => e.FillRate).Take(count));
-
-    static readonly Func<EventsDbContext, Guid, CancellationToken, Task<Event?>> _getEventById =
-        EF.CompileAsyncQuery((EventsDbContext db, Guid id, CancellationToken cancellation) => db.Events.AsNoTracking().SingleOrDefault(e => e.Id == id));
+    IAsyncEnumerable<Event> IEventRepository.GetTopEventsByFillRate(int count) 
+        => dbContext.GetTopEvents(10);
 
 }

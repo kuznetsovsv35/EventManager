@@ -9,7 +9,7 @@ public class UserRepository(UsersDbContext dbContext) : IUserRepository
 {
     public async Task<User> AddUserAsync(User user, CancellationToken cancellation)
     {
-        if (await dbContext.Users.AsNoTracking().AnyAsync(u => u.Login == user.Login))
+        if (await dbContext.Users.AsNoTracking().AnyAsync(u => u.Login == user.Login, cancellation))
             throw new InvalidOperationException($"Логин {user.Login} уже существует");
 
         dbContext.Add(user);

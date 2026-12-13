@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using BookingService.Application;
+using BookingService.Database.Private;
 using BookingService.Domain;
-using Microsoft.EntityFrameworkCore;
 
 namespace BookingService.Database.Repositories;
 
@@ -18,14 +18,11 @@ public class BookingRepository(BookingsDbContext dbContext) : IBookingRepository
     }
 
     Task<Booking?> IBookingRepository.GetBookingAsync(Guid id, CancellationToken cancellation)
-        => dbContext.Bookings.AsNoTracking().SingleOrDefaultAsync(b => b.Id == id, cancellation);
+        => dbContext.GetBookingAsync(id, cancellation);
 
     async Task IBookingRepository.UpdateBookingStatusAsync(Booking booking, CancellationToken cancellation)
     {
         dbContext.Bookings.Update(booking);
-        if (booking is { Status: BookingStatus.Rejected or BookingStatus.Cancelled })
-        {
-        }
         await dbContext.SaveChangesAsync(cancellation);
     }
 
@@ -34,11 +31,8 @@ public class BookingRepository(BookingsDbContext dbContext) : IBookingRepository
         if (chunkSize <= 0)
             throw new ArgumentException("Chunk size must be greater than 0", nameof(chunkSize));
 
-        var pendingBookings = dbContext.Bookings
-            .AsNoTracking()
-            .Where(b => b.Status == BookingStatus.Pending)
-            .OrderBy(b => b.CreatedAt)
-            .AsAsyncEnumerable()
+        var pendingBookings = dbContext
+            .GetPendingBookingsAsync()
             .WithCancellation(cancellation);
 
         var chunk = new List<Booking>(chunkSize);
@@ -57,9 +51,5 @@ public class BookingRepository(BookingsDbContext dbContext) : IBookingRepository
     }
 
     Task<int> IBookingRepository.GetUserActiveBookingCountAsync(Guid userId, CancellationToken cancellation)
-    {
-        return dbContext.Bookings
-            .Where(b => b.UserId == userId && b.Status == BookingStatus.Pending)
-            .CountAsync(cancellation);
-    }
+        => dbContext.GetUserActiveBookingCountAsync(userId, cancellation);
 }

@@ -57,5 +57,5 @@ public interface IEventRepository
     /// </summary>
     /// <param name="cancellation"></param>
     /// <returns></returns>
-    IAsyncEnumerable<Event> GetTopEventsByFillRate();
+    IAsyncEnumerable<Event> GetTopEventsByFillRate(int count);
 }
