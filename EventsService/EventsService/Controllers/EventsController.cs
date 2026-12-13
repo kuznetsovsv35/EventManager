@@ -4,6 +4,7 @@ using EventsService.Application.DTO;
 using EventsService.Application.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Diagnostics;
 
 namespace EventsService.Controllers;
 
@@ -21,7 +22,12 @@ public class EventsController(IEventService eventService) : ControllerBase
     [Authorize(Policy = Policy.GetEvents)]
     public async Task<ActionResult<PaginateResult<EventOutputData>>> GetEvents(
         [FromQuery] EventQueryParams queryParams, CancellationToken cancellation)
-            => Ok(await eventService.GetEvents(queryParams, queryParams, cancellation));
+            => Ok(await eventService.GetEventsAsync(queryParams, queryParams, cancellation));
+
+    [HttpGet("/events/top")]
+    [ProducesResponseType<IEnumerable<EventOutputData>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<EventOutputData>>> GetTopEvents(CancellationToken cancellation)
+        => Ok(await eventService.GetTopEventsAsync(cancellation));
 
     [HttpGet("/events/{id:guid}")]
     [ProducesResponseType<EventOutputData>(StatusCodes.Status200OK)]

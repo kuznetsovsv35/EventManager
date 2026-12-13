@@ -39,7 +39,7 @@ public class EventService(
         throw new EventNotFoundException(id, nameof(id));
     }
 
-    async Task<PaginateResult<EventOutputData>> IEventService.GetEvents(FilterParams? filterParams, PageParams pageParams, CancellationToken cancellation)
+    async Task<PaginateResult<EventOutputData>> IEventService.GetEventsAsync(FilterParams? filterParams, PageParams pageParams, CancellationToken cancellation)
     {
         await appAuthorization.AuthorizeAsync(this, Policy.GetEvents, cancellation);
 
@@ -102,4 +102,10 @@ public class EventService(
 
         throw new EventNotFoundException(id, nameof(id));
     }
+
+    async Task<IEnumerable<EventOutputData>> IEventService.GetTopEventsAsync(CancellationToken cancellation)
+        => await repository
+            .GetTopEventsByFillRate(10)
+            .Select(e => e.ToOutputData())
+            .ToListAsync(cancellation);
 }

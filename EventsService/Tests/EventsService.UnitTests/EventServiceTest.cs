@@ -594,7 +594,7 @@ public class EventServiceTest(TestContext context) : IClassFixture<TestContext>
             .ToList();
 
         // When
-        var pageResult = await eventService.GetEvents(null, new() { CurrentPage = page, PageSize = pageSize }, CancellationToken.None);
+        var pageResult = await eventService.GetEventsAsync(null, new() { CurrentPage = page, PageSize = pageSize }, CancellationToken.None);
 
         // Then
         Assert.Equal(expectedPageCount, pageResult.PageCount);
