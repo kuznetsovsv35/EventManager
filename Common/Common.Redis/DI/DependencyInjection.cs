@@ -10,12 +10,13 @@ namespace Common.Redis.DI;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection ConfigureRedis<TOptions>(
-        this IServiceCollection services, 
-        IConfiguration config, 
-        string sectionPath) where TOptions : RedisOptions
+    public static IServiceCollection ConfigureRedis<TOptions>(this IServiceCollection services, string sectionPath) where TOptions : RedisOptions
     {
-        services.AddOptions<TOptions>().BindConfiguration(sectionPath);
+        services
+            .AddOptions<TOptions>()
+            .BindConfiguration(sectionPath)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddSingleton<IConnectionMultiplexer>(provider =>
         {
