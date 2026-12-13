@@ -17,9 +17,9 @@
     <ProjectReference Include="../../Common/Common.Middleware/Common.Middleware.csproj" />
     <ProjectReference Include="../../Common/Common.Swagger/Common.Swagger.csproj" />
     <ProjectReference Include="../../Common/Database.Postgres/Database.Postgres.csproj" />
+    <ProjectReference Include="../../Common/Common.Infrastructure/Common.Infrastructure.csproj" />
     <ProjectReference Include="../UsersService.Database/UsersService.Database.csproj" />
     <ProjectReference Include="../UsersService.Infrastructure/UsersService.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\Common\Common.Infrastructure\Common.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
