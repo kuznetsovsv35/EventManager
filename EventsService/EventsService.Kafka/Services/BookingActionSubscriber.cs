@@ -42,7 +42,7 @@ public class BookingActionSubscriber(
             catch (InvalidEventOperationException ex)
             {
                 eventBooking.Cancel();
-                logger.LogError(ex.Message);
+                logger.LogError("{Message}", ex.Message);
             }
 
             return true;

@@ -79,7 +79,7 @@ public class EventBooking
         if (IsProcessed)
             return false;
 
-        var eventId = EventId.HasValue ? EventId.Value : Guid.Empty;
+        var eventId = EventId ?? Guid.Empty;
 
         if (Event is null)
             throw new InvalidEventOperationException("Событие не найдено", eventId);
