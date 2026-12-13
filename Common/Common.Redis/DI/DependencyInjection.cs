@@ -10,21 +10,21 @@ namespace Common.Redis.DI;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection ConfigureRedis<TOptions>(this IServiceCollection services, string sectionPath) where TOptions : RedisOptions
+    public static IServiceCollection ConfigureRedis(this IServiceCollection services)
     {
         services
-            .AddOptions<TOptions>()
-            .BindConfiguration(sectionPath)
+            .AddOptions<RedisOptions>()
+            .BindConfiguration("Cache:Redis")
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
         services.AddSingleton<IConnectionMultiplexer>(provider =>
         {
-            string connectionString = provider.GetRequiredService<IOptions<TOptions>>().Value.ConnectionString;
+            string connectionString = provider.GetRequiredService<IOptions<RedisOptions>>().Value.ConnectionString;
             return ConnectionMultiplexer.Connect(connectionString);
         });
 
-        services.AddSingleton<ICacheService, CacheService<TOptions>>();
+        services.AddSingleton<ICacheService, CacheService>();
         return services;
     }
 }

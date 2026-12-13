@@ -1,5 +1,7 @@
 using Authorization;
+using Common.Caching;
 using Common.Data;
+using EventsService.Application.Configuration;
 using EventsService.Application.DTO;
 using EventsService.Application.Security;
 using EventsService.Domain;
@@ -15,6 +17,8 @@ public class EventService(
     IAppAuthorizationService appAuthorization,
     IEventRepository repository,
     IFilter<Event> filter,
+    ICacheService cacheService,
+    CacheOptions cacheOptions,
     IPaginator<Event> paginator) : IEventService
 {
     async Task<EventOutputData> IEventService.CreateEventAsync(EventInputData data, CancellationToken cancellation)

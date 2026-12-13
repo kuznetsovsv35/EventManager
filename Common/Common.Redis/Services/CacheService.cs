@@ -6,9 +6,9 @@ using StackExchange.Redis;
 
 namespace Common.Redis.Services;
 
-public class CacheService<TOptions>(
+public class CacheService(
     IConnectionMultiplexer multiplexer, 
-    IOptions<TOptions> options) : ICacheService where TOptions : RedisOptions
+    IOptions<RedisOptions> options) : ICacheService
 {
     readonly RedisOptions _options = options.Value;
 

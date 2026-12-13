@@ -2,7 +2,7 @@
 
 namespace Common.Redis.Configuration;
 
-public class RedisOptions
+public sealed class RedisOptions
 {
     [Required]
     [MinLength(1)]

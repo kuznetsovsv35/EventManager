@@ -29,6 +29,7 @@
   </Folder>
   <Folder Name="/EventsService/">
     <Project Path="EventsService/EventsService.Application/EventsService.Application.csproj" />
+    <Project Path="EventsService/EventsService.Caching/EventsService.Caching.csproj" />
     <Project Path="EventsService/EventsService.Database/EventsService.Database.csproj" />
     <Project Path="EventsService/EventsService.Domain/EventsService.Domain.csproj" />
     <Project Path="EventsService/EventsService.Kafka/EventsService.Kafka.csproj" />
