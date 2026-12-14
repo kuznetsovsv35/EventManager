@@ -48,7 +48,7 @@ public interface IEventRepository
     /// <param name="action"></param>
     /// <param name="cancellation"></param>
     /// <returns></returns>
-    Task ExecuteEventBookingAsync(
+    Task<Event?> ExecuteEventBookingAsync(
         Guid bookingId,
         Guid eventId, Guid userId,
         Func<EventBooking, bool> action, CancellationToken cancellation);

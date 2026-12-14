@@ -47,7 +47,7 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
         return null;
     }
 
-    async Task IEventRepository.ExecuteEventBookingAsync(
+    async Task<Event?> IEventRepository.ExecuteEventBookingAsync(
         Guid bookingId, Guid eventId, Guid userId,
         Func<EventBooking, bool> action, CancellationToken cancellation)
     {
@@ -66,7 +66,10 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
         {
             eventBooking.UserId = userId;
             await dbContext.SaveChangesAsync(cancellation);
+            return eventBooking.Event;
         }
+        
+        return null;
     }
 
     IAsyncEnumerable<Event> IEventRepository.GetTopEventsByFillRate(int count, CancellationToken cancellation) 
