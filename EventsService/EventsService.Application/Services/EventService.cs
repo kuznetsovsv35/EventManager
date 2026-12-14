@@ -105,7 +105,7 @@ public class EventService(
 
     async Task<IEnumerable<EventOutputData>> IEventService.GetTopEventsAsync(CancellationToken cancellation)
         => await repository
-            .GetTopEventsByFillRate(10)
+            .GetTopEventsByFillRate(10, cancellation)
             .Select(e => e.ToOutputData())
             .ToListAsync(cancellation);
 }

@@ -1,7 +1,8 @@
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using Common.Caching;
 using EventsService.Application;
-using EventsService.Application.Configuration;
+using EventsService.Caching.Configuration;
 using EventsService.Domain;
 using Microsoft.Extensions.Options;
 
@@ -17,7 +18,7 @@ public class EventCachedRepository(
 
     static string EventKey(Guid id) => $"event:{id}";
     static readonly string TopEventKey = "events:top";
-    
+
     public async Task<Event> AddEventAsync(Event @event, CancellationToken cancellation)
     {
         var addedEvent = await repository.AddEventAsync(@event, cancellation);
@@ -42,7 +43,7 @@ public class EventCachedRepository(
     {
         if (await cache.GetAsync<Event>(EventKey(id), cancellation) is Event cachedEvent)
             return cachedEvent;
-        
+
         if (await repository.GetEventAsync(id, cancellation) is Event foundEvent)
         {
             await cache.SetAsync(EventKey(foundEvent.Id), foundEvent, TimeSpan.FromSeconds(_option.EventTtlSeconds), cancellation);
@@ -55,13 +56,21 @@ public class EventCachedRepository(
     public IQueryable<Event> GetEvents(Expression<Func<Event, bool>>? filter = null)
         => repository.GetEvents(filter);
 
-    public IAsyncEnumerable<Event> GetTopEventsByFillRate(int count)
+    public async IAsyncEnumerable<Event> GetTopEventsByFillRate(int count, [EnumeratorCancellation] CancellationToken cancellation)
     {
-        if (cache.GetAsync<List<Event>>(TopEventKey) is IEnumerable<Event> top)
-            return top.ToAsyncEnumerable();
+        var cached = await cache.GetAsync<List<Event>>(TopEventKey, cancellation).ConfigureAwait(false);
 
-        List<Event> list = new(count);
-        await foreach (var e in  repository.GetTopEventsByFillRate(count);
+        if (cached != null)
+        {
+            foreach (var item in cached)  yield return item;
+            yield break;
+        }
+
+        IAsyncEnumerable<Event> events = repository.GetTopEventsByFillRate(count, cancellation);
+        List<Event> list = await events.ToListAsync(cancellation).ConfigureAwait(false);
+        await cache.SetAsync(TopEventKey, list, TimeSpan.FromSeconds(_option.TopEventsTtlSeconds), cancellation).ConfigureAwait(false);
+
+        foreach (var item in list) yield return item;
     }
 
     public Task<Event?> UpdateEventAsync(Guid id, Action<Event> update, CancellationToken cancellation)

@@ -1,7 +1,6 @@
 using Common.Redis.DI;
-using EventsService.Application.Configuration;
+using EventsService.Caching.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace EventsService.Caching.DI;
 
