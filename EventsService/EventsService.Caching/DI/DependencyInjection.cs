@@ -14,7 +14,5 @@ public static class DependencyInjection
         .BindConfiguration("Cache:EventsService")
         .ValidateDataAnnotations()
         .ValidateOnStart()
-        .Services
-        
-        .AddSingleton(p => p.GetRequiredService<IOptions<CacheOptions>>().Value);
+        .Services;
 }

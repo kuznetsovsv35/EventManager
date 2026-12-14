@@ -69,7 +69,7 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
         }
     }
 
-    IAsyncEnumerable<Event> IEventRepository.GetTopEventsByFillRate(int count) 
-        => dbContext.GetTopEvents(10);
+    IEnumerable<Event> IEventRepository.GetTopEventsByFillRate(int count) 
+        => dbContext.GetTopEvents(10).;
 
 }

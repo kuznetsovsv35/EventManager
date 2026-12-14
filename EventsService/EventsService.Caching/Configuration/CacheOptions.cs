@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace EventsService.Application.Configuration;
+namespace EventsService.Caching.Configuration;
 
 public class CacheOptions
 {

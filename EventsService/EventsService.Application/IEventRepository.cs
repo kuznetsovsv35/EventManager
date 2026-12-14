@@ -50,12 +50,12 @@ public interface IEventRepository
     /// <returns></returns>
     Task ExecuteEventBookingAsync(
         Guid bookingId,
-        Guid EventId, Guid userId,
+        Guid eventId, Guid userId,
         Func<EventBooking, bool> action, CancellationToken cancellation);
     /// <summary>
     /// Возвращает объект для получения популярных событий по убыванию коэффициента заполнения.
     /// </summary>
     /// <param name="cancellation"></param>
     /// <returns></returns>
-    IAsyncEnumerable<Event> GetTopEventsByFillRate(int count);
+    IEnumerable<Event> GetTopEventsByFillRate(int count);
 }
