@@ -82,7 +82,7 @@ public class EventCachedRepository(
 
     public async Task<Event?> UpdateEventAsync(Guid id, Action<Event> update, CancellationToken cancellation)
     {
-        if (await UpdateEventAsync(id, update, cancellation) is Event updatedEvent)
+        if (await repository.UpdateEventAsync(id, update, cancellation) is Event updatedEvent)
         {
             await UpdateEventCache(updatedEvent, cancellation);
             return updatedEvent;

@@ -22,6 +22,7 @@
     <ProjectReference Include="../../../Common/Common.Tests/Common.Tests.csproj" />
     <ProjectReference Include="../../EventsService.Database/EventsService.Database.csproj" />
     <ProjectReference Include="../../EventsService.Kafka/EventsService.Kafka.csproj" />
+    <ProjectReference Include="../../EventsService.Caching/EventsService.Caching.csproj" />
   </ItemGroup>
 
   <ItemGroup>
