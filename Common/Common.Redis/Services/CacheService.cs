@@ -8,27 +8,27 @@ using StackExchange.Redis;
 namespace Common.Redis.Services;
 
 public class CacheService(
-    IConnectionMultiplexer multiplexer, 
     IOptions<RedisOptions> options,
+    IRedisConnection redis,
     ILogger<CacheService> logger
 ) : ICacheService
 {
     readonly RedisOptions _options = options.Value;
-
-    readonly IDatabase _db = multiplexer.GetDatabase();
+    
+    readonly Lazy<IDatabase> _db = new(() => redis.GetDatabase());
 
     public async Task<T?> GetAsync<T>(string key, CancellationToken ct = default)
     {
         try
         {
-            var value = await _db.StringGetAsync(key);
+            var value = await _db.Value.StringGetAsync(key);
             return value.HasValue
                 ? JsonSerializer.Deserialize<T>(value.ToString())
                 : default;
         }
         catch (RedisException exception)
         {
-            logger.LogError(exception, "Unable gether value for key {key}.", key);
+            logger.LogError("Unable get value for key {key} ({message}).", key, exception.Message);
         }
         return default;
     }
@@ -38,11 +38,11 @@ public class CacheService(
         try
         {
             var json = JsonSerializer.Serialize(value);
-            await _db.StringSetAsync(key, json, ttl ?? TimeSpan.FromSeconds(_options.DefaultTtlSeconds));
+            await _db.Value.StringSetAsync(key, json, ttl ?? TimeSpan.FromSeconds(_options.DefaultTtlSeconds));
         }
         catch (RedisException exception)
         {
-            logger.LogError(exception, "Unable set/update value for key {key}.", key);
+            logger.LogError("Unable set/update value for key {key} ({message}).", key, exception.Message);
         }
     }
 
@@ -50,11 +50,11 @@ public class CacheService(
     {
         try
         {
-            await _db.KeyDeleteAsync(key);
+            await _db.Value.KeyDeleteAsync(key);
         }
         catch (RedisException exception)
         {
-            logger.LogError(exception, "Unable remove value for key {key}.", key);
+            logger.LogError("Unable remove value for key {key} ({message}).", key, exception.Message);
         }
     }
 }
