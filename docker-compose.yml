@@ -117,6 +117,12 @@ services:
       Jwt__AccessTokenExpiredAfter: "15"
       Jwt__RefreshTokenExpiredAfter: "7"
       Jwt__SigningKey: "super-secret-key-min-32-characters!!"
+      Cache__Redis__ConnectionString: "redis:6379"
+      Cache__Redis__ConnectTimeoutMilliseconds: 1000
+      Cache__Redis__ConnectRetry: 1
+      Cache__Redis__DefaultTtlSeconds: 5
+      Cache__EventsService__EventTtlSeconds: 5
+      Cache__EventsService__TopEventsTtlSeconds: 30
     depends_on:
       events-db: { condition: service_healthy }
       kafka: { condition: service_healthy }
