@@ -12,6 +12,8 @@ using Common.Tests.AspNetCore;
 using Common.Tests.AspNetCore.Services;
 using Microsoft.Extensions.Options;
 using Common.Kafka.Configuration;
+using Common.Redis;
+using Common.Tests.Redis.Services;
 
 namespace EventsService.WebTests;
 
@@ -47,6 +49,7 @@ public class WebTestFactory : WebApplicationFactory<Program>, IAsyncLifetime
             RemoveService<IOptions<EventConsumerConfig<BookingActionMessage>>>(services);
             RemoveService<IEventSubscriber<BookingActionMessage>>(services);
             RemoveService<IHostedService>(services, d => d.ImplementationType == typeof(EventConsumer<BookingActionMessage>));
+            RemoveService<IRedisConnection>(services);
 
             services.AddDbContext<EventsDbContext>(options =>
             {
@@ -56,6 +59,7 @@ public class WebTestFactory : WebApplicationFactory<Program>, IAsyncLifetime
             });
 
             services.AddSingleton<ITokenGenerator, JwtTokenGenerator>();
+            services.AddSingleton<IRedisConnection>(_ => new InMemoryRedisConnection());
         });
     }
 

@@ -23,6 +23,7 @@
     <Project Path="Common/Common.Swagger/Common.Swagger.csproj" />
     <Project Path="Common/Common.Tests.AspNetCore/Common.Tests.AspNetCore.csproj" />
     <Project Path="Common/Common.Tests.Postgres/Common.Tests.Postgres.csproj" />
+    <Project Path="Common/Common.Tests.Redis/Common.Tests.Redis.csproj" />
     <Project Path="Common/Common.Tests/Common.Tests.csproj" />
     <Project Path="Common/Common/Common.csproj" />
     <Project Path="Common/Database.Postgres/Database.Postgres.csproj" />
