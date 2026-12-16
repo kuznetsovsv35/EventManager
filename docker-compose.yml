@@ -121,8 +121,8 @@ services:
       Cache__Redis__ConnectTimeoutMilliseconds: 1000
       Cache__Redis__ConnectRetry: 1
       Cache__Redis__DefaultTtlSeconds: 5
-      Cache__EventsService__EventTtlSeconds: 5
-      Cache__EventsService__TopEventsTtlSeconds: 30
+      Cache__EventsService__EventTtlSeconds: 300
+      Cache__EventsService__TopEventsTtlSeconds: 60
     depends_on:
       events-db: { condition: service_healthy }
       kafka: { condition: service_healthy }
