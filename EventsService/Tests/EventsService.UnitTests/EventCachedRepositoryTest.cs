@@ -129,7 +129,7 @@ public class EventCachedRepositoryTests
 
         // Assert
         _inner.Verify(r => r.UpdateEventAsync(test.Id, It.IsAny<Action<Event>>(), It.IsAny<CancellationToken>()), Times.Once);
-        _cache.Verify(c => c.SetAsync(key, test, It.IsAny<TimeSpan?>(), It.IsAny<CancellationToken>()), Times.Once);
+        _cache.Verify(c => c.RemoveAsync(key, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Trait(Category.Name, Category.Cache)]

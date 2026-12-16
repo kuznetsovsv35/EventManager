@@ -39,7 +39,7 @@ public class EventCachedRepository(
     {
         if (await repository.ExecuteEventBookingAsync(bookingId, eventId, userId, action, cancellation) is Event updatedEvent)
         {
-            await UpdateEventCache(updatedEvent, cancellation);
+            await DeleteEventCache(updatedEvent, cancellation);
             return updatedEvent;
         }
 
@@ -84,7 +84,7 @@ public class EventCachedRepository(
     {
         if (await repository.UpdateEventAsync(id, update, cancellation) is Event updatedEvent)
         {
-            await UpdateEventCache(updatedEvent, cancellation);
+            await DeleteEventCache(updatedEvent, cancellation);
             return updatedEvent;
         }
 
