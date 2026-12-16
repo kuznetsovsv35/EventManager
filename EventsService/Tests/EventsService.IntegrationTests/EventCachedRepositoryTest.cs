@@ -1,5 +1,8 @@
 using Common.Caching;
+using Common.Redis.Configuration;
+using Common.Redis.Services;
 using Common.Tests;
+using Common.Tests.Redis.Services;
 using EventsService.Application;
 using EventsService.Application.DTO;
 using EventsService.Caching.Configuration;
@@ -7,48 +10,39 @@ using EventsService.Caching.Services;
 using EventsService.Database;
 using EventsService.Database.Repositories;
 using EventsService.Domain;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
+using StackExchange.Redis;
 
 namespace EventsService.IntegrationTests;
 
 [Collection(nameof(ContainersCollection))]
 public class EventCachedRepositoryTest(ContainerWrapper testContainer) : DatabaseTestBase(testContainer)
 {
-    static CacheOptions _cacheOpts = new()
+    static IOptions<TOptions> CreateOptions<TOptions>(Func<TOptions> optionsFactory) where TOptions : class
     {
-        EventTtlSeconds = 5,
-         TopEventsTtlSeconds = 30
-    };
-    
-    static ICacheService CreateCacheService()
-    {
-        Mock<ICacheService> mock = new();
-        mock
-            .Setup(x => x.GetAsync<Event>(It.IsAny<string>(), CancellationToken.None))
-            .Returns(() => Task.FromResult<Event?>(null));
-        mock
-            .Setup(x => x.SetAsync<Event>(It.IsAny<string>(), It.IsAny<Event>(), TimeSpan.FromSeconds(_cacheOpts.EventTtlSeconds), CancellationToken.None))
-            .Returns(() => Task.CompletedTask);
-        mock
-            .Setup(x => x.RemoveAsync(It.IsAny<string>(), CancellationToken.None))
-            .Returns(() => Task.CompletedTask);
-        
+        Mock<IOptions<TOptions>> mock = new();
+        mock.SetupGet(x => x.Value).Returns(optionsFactory);
         return mock.Object;
     }
-
-    static ICacheService _cache = CreateCacheService();
-
-    static IOptions<CacheOptions> CreateOptions()
-    {
-        Mock<IOptions<CacheOptions>> mock = new();
-        mock.SetupGet(x => x.Value).Returns(_cacheOpts);
-        return mock.Object;
-    }
-    static IOptions<CacheOptions> _options = CreateOptions();
     
+    static ICacheService _cache = new CacheService(
+        CreateOptions(() => new RedisOptions{
+            ConnectionString = string.Empty,
+            ConnectTimeoutMilliseconds = 1,
+            ConnectRetry = 1,
+            DefaultTtlSeconds = 1}),
+            new InMemoryRedisConnection(),
+            new Mock<ILogger<CacheService>>().Object);
+  
     static IEventCachedRepository CreateRepository(EventsDbContext db)
-        => new EventCachedRepository(new EventRepository(db), _cache, _options);
+        => new EventCachedRepository(
+            new EventRepository(db), 
+            _cache, 
+            CreateOptions(() => new CacheOptions() {
+                EventTtlSeconds = 5,
+                TopEventsTtlSeconds = 30}));
 
     [Trait(Category.Name, Category.Cache)]
     [Fact]
