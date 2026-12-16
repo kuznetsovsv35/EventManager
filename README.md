@@ -373,7 +373,7 @@
 |PUT|/events/{id:uuid}|Обновить данные о событии.|id события, см. таблицу 4|OK|см. таблицу 5|BAD_REQUEST, NOT_FOUND, UNAUTHORIZED, FORBIDDEN|
 |DELETE|/events/{id:uuid}|Удалить событие по идентификатору id.|id - ID удаляемого события|OK|см. таблицу 5|NOT_FOUND, UNAUTHORIZED, FORBIDDEN|
 |POST|/events/{eventId:uuid}/book|Создать бронь для указанного события.|eventId - ID события, для которого создается бронь|OK|см. таблицу 7|NOT_FOUND, BAD_REQUEST, CONFLICT, UNAUTHORIZED|
-|GET|/events/top|Получения списка популярных событий.||OK|см. таблицу 6||
+|GET|/events/top|Получения списка популярных событий.||OK|см. таблицу 4||
 |GET|/bookings/{id:uuid}|Получить информацию о брони.|id - ID брони.|OK|см. таблицу 7|BAD_REQUEST, NOT_FOUND, UNAUTHORIZED|
 |DELETE|/bookings/{id:uuid}Отмена бронирования.|id - ID брони.|NO_CONTENT||NOT_FOUND, UNAUTHORIZED, FORBIDDEN|
 |POST|/auth/login|Аутентификация пользователя по логину и паролю.|См. таблицу 8|OK|См. таблицу 9|UNAUTHORIZED|
