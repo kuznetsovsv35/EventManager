@@ -14,7 +14,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
-using StackExchange.Redis;
 
 namespace EventsService.IntegrationTests;
 
@@ -27,27 +26,31 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
         mock.SetupGet(x => x.Value).Returns(optionsFactory);
         return mock.Object;
     }
-    
+
     static ICacheService _cache = new CacheService(
-        CreateOptions(() => new RedisOptions{
+        CreateOptions(() => new RedisOptions
+        {
             ConnectionString = string.Empty,
             ConnectTimeoutMilliseconds = 1,
             ConnectRetry = 1,
-            DefaultTtlSeconds = 1}),
+            DefaultTtlSeconds = 1
+        }),
             new InMemoryRedisConnection(),
             new Mock<ILogger<CacheService>>().Object);
-  
+
     static IEventCachedRepository CreateRepository(EventsDbContext db)
         => new EventCachedRepository(
-            new EventRepository(db), 
-            _cache, 
-            CreateOptions(() => new CacheOptions() {
+            new EventRepository(db),
+            _cache,
+            CreateOptions(() => new CacheOptions()
+            {
                 EventTtlSeconds = 5,
-                TopEventsTtlSeconds = 30}));
+                TopEventsTtlSeconds = 30
+            }));
 
     [Trait(Category.Name, Category.Cache)]
     [Fact]
-    public async Task AddNewEvent_Success()    
+    public async Task AddNewEvent_Success()
     {
         // Given
         await ResetDatabase();
@@ -97,7 +100,7 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
         // When
         await using var workContext = CreateDbContext();
         IEventCachedRepository workRepository = CreateRepository(workContext);
-        
+
         Event? modified = await workRepository.UpdateEventAsync(@event.Id, e =>
         {
             e.Title = "New Title";
@@ -105,7 +108,7 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
             e.StartAt = @event.StartAt.AddHours(2);
             e.EndAt = @event.EndAt.AddHours(2);
         }, CancellationToken.None);
-        
+
         var infoModified = modified?.ToOutputData();
 
         // Then
@@ -156,7 +159,7 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
     [Trait(Category.Name, Category.Cache)]
     [Fact]
     public async Task Top10_Test()
-    {        
+    {
         // Given
         await ResetDatabase();
         const int eventCount = 20;
@@ -169,11 +172,13 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
             .Range(1, eventCount)
             .Select(number =>
             {
-                var e = new Event(seats) { 
+                var e = new Event(seats)
+                {
                     Title = $"Event {number}",
                     StartAt = startAt,
-                    EndAt = endAt };
-                
+                    EndAt = endAt
+                };
+
                 e.TryReserveSeats(Random.Shared.Next(1, seats));
                 return e;
             })
@@ -193,8 +198,8 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
                 .OrderByDescending(e => e.FillRate)
                 .Take(topCount)
                 .Select(e => e.ToOutputData())
-                .ToListAsync();                
-        }   
+                .ToListAsync();
+        }
 
         var expected = await GetExpected();
 
@@ -214,12 +219,13 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
         // Then
         Assert.Equal(expected, actual);
 
-        var checkSorted = (IList<EventOutputData> list) 
-            => {
-                for ( int i = 0; i < list.Count -1; i++ )
-                    Assert.True(list[i].FillRate >= list[i + 1].FillRate);
-            };
-        
+        var checkSorted = (IList<EventOutputData> list)
+            =>
+        {
+            for (int i = 0; i < list.Count - 1; i++)
+                Assert.True(list[i].FillRate >= list[i + 1].FillRate);
+        };
+
         checkSorted(expected);
         checkSorted(actual);
     }

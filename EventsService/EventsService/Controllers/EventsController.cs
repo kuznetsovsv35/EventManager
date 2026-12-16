@@ -4,7 +4,6 @@ using EventsService.Application.DTO;
 using EventsService.Application.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Diagnostics;
 
 namespace EventsService.Controllers;
 

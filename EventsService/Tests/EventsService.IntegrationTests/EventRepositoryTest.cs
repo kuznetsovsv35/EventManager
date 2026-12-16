@@ -62,7 +62,7 @@ public class EventRepositoryTest(ContainerWrapper testContainer) : DatabaseTestB
         // When
         await using var workContext = CreateDbContext();
         IEventRepository workRepository = new EventRepository(workContext);
-        
+
         Event? modified = await workRepository.UpdateEventAsync(@event.Id, e =>
         {
             e.Title = "New Title";
@@ -70,7 +70,7 @@ public class EventRepositoryTest(ContainerWrapper testContainer) : DatabaseTestB
             e.StartAt = @event.StartAt.AddHours(2);
             e.EndAt = @event.EndAt.AddHours(2);
         }, CancellationToken.None);
-        
+
         var infoModified = modified?.ToOutputData();
 
         // Then
@@ -121,7 +121,7 @@ public class EventRepositoryTest(ContainerWrapper testContainer) : DatabaseTestB
     [Trait(Category.Name, Category.Repositories)]
     [Fact]
     public async Task Top10_Test()
-    {        
+    {
         // Given
         await ResetDatabase();
         const int eventCount = 20;
@@ -134,11 +134,13 @@ public class EventRepositoryTest(ContainerWrapper testContainer) : DatabaseTestB
             .Range(1, eventCount)
             .Select(number =>
             {
-                var e = new Event(seats) { 
+                var e = new Event(seats)
+                {
                     Title = $"Event {number}",
                     StartAt = startAt,
-                    EndAt = endAt };
-                
+                    EndAt = endAt
+                };
+
                 e.TryReserveSeats(Random.Shared.Next(1, seats));
                 return e;
             })
@@ -158,8 +160,8 @@ public class EventRepositoryTest(ContainerWrapper testContainer) : DatabaseTestB
                 .OrderByDescending(e => e.FillRate)
                 .Take(topCount)
                 .Select(e => e.ToOutputData())
-                .ToListAsync();                
-        }   
+                .ToListAsync();
+        }
 
         var expected = await GetExpected();
 
@@ -179,12 +181,13 @@ public class EventRepositoryTest(ContainerWrapper testContainer) : DatabaseTestB
         // Then
         Assert.Equal(expected, actual);
 
-        var checkSorted = (IList<EventOutputData> list) 
-            => {
-                for ( int i = 0; i < list.Count -1; i++ )
-                    Assert.True(list[i].FillRate >= list[i + 1].FillRate);
-            };
-        
+        var checkSorted = (IList<EventOutputData> list)
+            =>
+        {
+            for (int i = 0; i < list.Count - 1; i++)
+                Assert.True(list[i].FillRate >= list[i + 1].FillRate);
+        };
+
         checkSorted(expected);
         checkSorted(actual);
     }

@@ -21,17 +21,17 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(e => e.EndAt).IsRequired();
         builder.Property(e => e.TotalSeats).IsRequired();
         builder.Property(e => e.ReservedSeats).IsRequired().HasDefaultValue(0);
-        
+
         builder.Property(e => e.FillRate)
             .HasColumnType("NUMERIC(5,2)")
             .HasComputedColumnSql
             (
-                $@"COALESCE(""{nameof(Event.ReservedSeats)}"" * 100.0 / NULLIF(""{nameof(Event.TotalSeats)}"", 0), 0)", 
+                $@"COALESCE(""{nameof(Event.ReservedSeats)}"" * 100.0 / NULLIF(""{nameof(Event.TotalSeats)}"", 0), 0)",
                 stored: true
             )
             .ValueGeneratedOnAddOrUpdate()
             .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Ignore);
-        
+
         builder.Ignore(e => e.AvailableSeats);
 
         builder.HasKey(e => e.Id);

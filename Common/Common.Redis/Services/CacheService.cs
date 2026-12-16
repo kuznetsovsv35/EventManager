@@ -14,7 +14,7 @@ public class CacheService(
 ) : ICacheService
 {
     readonly RedisOptions _options = options.Value;
-    
+
     readonly Lazy<IDatabase> _db = new(() => redis.GetDatabase());
 
     public async Task<T?> GetAsync<T>(string key, CancellationToken ct = default)

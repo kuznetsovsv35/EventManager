@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace Common.Kafka.Services;
 
 public class EventPublisher(
-    IOptions<EventPublisherConfig> config, 
+    IOptions<EventPublisherConfig> config,
     JsonSerializerOptions jsonSerializerOptions,
     ILogger<EventPublisher> logger) : IEventPublisher, IDisposable
 {

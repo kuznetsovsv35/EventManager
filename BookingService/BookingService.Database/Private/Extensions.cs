@@ -12,15 +12,15 @@ public static class Extensions
 
     public static Task<int> GetUserActiveBookingCountAsync(this BookingsDbContext db, Guid userId, CancellationToken cancellation)
         => _userActiveBookingCount(db, userId, cancellation);
-    
-    static readonly Func<BookingsDbContext, IAsyncEnumerable<Booking>> _pendingQuery = 
+
+    static readonly Func<BookingsDbContext, IAsyncEnumerable<Booking>> _pendingQuery =
         EF.CompileAsyncQuery<BookingsDbContext, Booking>(db => db.Bookings
             .AsNoTracking()
             .Where(b => b.Status == BookingStatus.Pending)
             .OrderBy(b => b.CreatedAt));
 
     static readonly Func<BookingsDbContext, Guid, CancellationToken, Task<Booking?>> _getBookingById =
-        EF.CompileAsyncQuery((BookingsDbContext db, Guid id, CancellationToken cancellation) 
+        EF.CompileAsyncQuery((BookingsDbContext db, Guid id, CancellationToken cancellation)
             => db.Bookings.AsNoTracking().SingleOrDefault(b => b.Id == id));
 
     static readonly Func<BookingsDbContext, Guid, CancellationToken, Task<int>> _userActiveBookingCount =

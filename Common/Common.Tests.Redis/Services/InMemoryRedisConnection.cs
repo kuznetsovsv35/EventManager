@@ -33,10 +33,10 @@ public class InMemoryRedisConnection : IRedisConnection
                 _store[key] = new RedisItem(value, DateTime.UtcNow, ttl ?? TimeSpan.FromSeconds(1));
                 return true;
             });
-        
+
         mockDb
             .Setup(d => d.KeyDeleteAsync(
-                It.IsAny<RedisKey>(), 
+                It.IsAny<RedisKey>(),
                 It.IsAny<CommandFlags>()))
             .ReturnsAsync((RedisKey key, CommandFlags _) => _store.Remove(key, out var _));
 

@@ -8,7 +8,7 @@ namespace EventsService.Caching.DI;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection ConfigureCache(this IServiceCollection services)        
+    public static IServiceCollection ConfigureCache(this IServiceCollection services)
         => services
         .ConfigureRedis()
         .AddOptions<CacheOptions>()

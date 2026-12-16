@@ -28,9 +28,9 @@ public class TestContext
     static CacheOptions _cacheOpts = new()
     {
         EventTtlSeconds = 5,
-         TopEventsTtlSeconds = 30
+        TopEventsTtlSeconds = 30
     };
-    
+
     static ICacheService CreateCacheService()
     {
         Mock<ICacheService> mock = new();
@@ -43,7 +43,7 @@ public class TestContext
         mock
             .Setup(x => x.RemoveAsync(It.IsAny<string>(), CancellationToken.None))
             .Returns(() => Task.CompletedTask);
-        
+
         return mock.Object;
     }
 

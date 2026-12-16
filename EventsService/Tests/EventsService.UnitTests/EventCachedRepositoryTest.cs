@@ -1,4 +1,3 @@
-
 using Common.Caching;
 using Common.Tests;
 using EventsService.Application;
@@ -23,7 +22,7 @@ public class EventCachedRepositoryTests
         _opts
             .SetupGet(x => x.Value)
             .Returns(_cacheOptions);
-        
+
         _sut = new EventCachedRepository(_inner.Object, _cache.Object, _opts.Object);
     }
 
@@ -31,10 +30,12 @@ public class EventCachedRepositoryTests
     {
         var startAt = DateTime.UtcNow.AddMonths(1);
         var endAt = startAt.AddHours(2);
-        return new(50) { 
-            Title = "Test Event", 
+        return new(50)
+        {
+            Title = "Test Event",
             StartAt = DateTime.UtcNow.AddMonths(1),
-            EndAt = endAt};
+            EndAt = endAt
+        };
     }
 
     static string EventKey(Guid id) => $"event:{id}";
@@ -46,7 +47,7 @@ public class EventCachedRepositoryTests
         // Arrange
         var cached = TestEvent();
         var eventId = cached.Id;
-        
+
         _cache
             .Setup(c => c.GetAsync<Event>(EventKey(cached.Id), It.IsAny<CancellationToken>()))
             .ReturnsAsync(cached);
@@ -56,7 +57,7 @@ public class EventCachedRepositoryTests
 
         // Assert
         Assert.Equal(cached, result);
-        
+
         _inner.Verify(r => r.GetEventAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
         _cache.Verify(c => c.SetAsync(It.IsAny<string>(), It.IsAny<Event>(), It.IsAny<TimeSpan?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -71,11 +72,11 @@ public class EventCachedRepositoryTests
         var existingKey = EventKey(existingId);
         var missId = Guid.NewGuid();
         var missKey = EventKey(missId);
-        
+
         _cache
             .Setup(c => c.GetAsync<Event?>(missKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Event?)null);
-        
+
         _inner
             .Setup(r => r.GetEventAsync(existingId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(fromDb);
@@ -89,7 +90,7 @@ public class EventCachedRepositoryTests
         _cache.Verify(c => c.SetAsync(existingKey, fromDb, It.IsAny<TimeSpan?>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-   
+
     [Trait(Category.Name, Category.Cache)]
     [Fact]
     public async Task CreateAsync_InvalidatesListCache_AndWritesToDb()
@@ -143,7 +144,7 @@ public class EventCachedRepositoryTests
         _inner
             .Setup(r => r.DeleteEventAsync(eventId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(test);
-        
+
         // Act
         await _sut.DeleteEventAsync(eventId, CancellationToken.None);
 

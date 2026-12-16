@@ -1,8 +1,5 @@
-using System.ComponentModel.DataAnnotations;
-using System.Net;
 using System.Net.Mime;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using HttpContent = Microsoft.AspNetCore.Http.HttpContext;
 

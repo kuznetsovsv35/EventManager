@@ -10,9 +10,9 @@ internal static class Extensions
 
     public static IAsyncEnumerable<Event> GetTopEvents(this EventsDbContext db, int count, CancellationToken cancellation)
         => _topQuery(db, count, cancellation);
-    
-    static readonly Func<EventsDbContext, int, CancellationToken, IAsyncEnumerable<Event>> _topQuery = 
-        EF.CompileAsyncQuery<EventsDbContext, int, CancellationToken, Event>((db, count, cancellation) 
+
+    static readonly Func<EventsDbContext, int, CancellationToken, IAsyncEnumerable<Event>> _topQuery =
+        EF.CompileAsyncQuery<EventsDbContext, int, CancellationToken, Event>((db, count, cancellation)
             => db.Events.AsNoTracking().OrderByDescending(e => e.FillRate).Take(count));
 
     static readonly Func<EventsDbContext, Guid, CancellationToken, Task<Event?>> _getEventById =

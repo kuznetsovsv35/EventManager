@@ -42,7 +42,7 @@ public class EventCachedRepository(
             await UpdateEventCache(updatedEvent, cancellation);
             return updatedEvent;
         }
-        
+
         return null;
     }
 
@@ -69,7 +69,7 @@ public class EventCachedRepository(
 
         if (cached != null)
         {
-            foreach (var item in cached)  yield return item;
+            foreach (var item in cached) yield return item;
             yield break;
         }
 

@@ -16,7 +16,7 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
         return dbContext.Events.AsNoTracking().Where(filter).OrderByDescending(e => e.StartAt);
     }
 
-    Task<Event?> IEventRepository.GetEventAsync(Guid id, CancellationToken cancellation) 
+    Task<Event?> IEventRepository.GetEventAsync(Guid id, CancellationToken cancellation)
         => dbContext.GetEventById(id, cancellation);
 
     async Task<Event> IEventRepository.AddEventAsync(Event @event, CancellationToken cancellation)
@@ -68,11 +68,11 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
             await dbContext.SaveChangesAsync(cancellation);
             return eventBooking.Event;
         }
-        
+
         return null;
     }
 
-    IAsyncEnumerable<Event> IEventRepository.GetTopEventsByFillRate(int count, CancellationToken cancellation) 
+    IAsyncEnumerable<Event> IEventRepository.GetTopEventsByFillRate(int count, CancellationToken cancellation)
         => dbContext.GetTopEvents(10, cancellation);
 
 }

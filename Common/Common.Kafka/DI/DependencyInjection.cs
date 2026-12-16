@@ -11,9 +11,9 @@ public static class DependencyInjection
             .AddOptions<EventConsumerConfig<TContract>>()
                 .BindConfiguration(nameof(Kafka))
                 .ValidateDataAnnotations()
-                .ValidateOnStart()            
+                .ValidateOnStart()
                 .Services
-            
+
             .AddSingleton<IEventSubscriber<TContract>, TSubscriber>()
             .AddHostedService<EventConsumer<TContract>>();
 
