@@ -33,8 +33,8 @@ public class EventService(
     {
         await appAuthorization.AuthorizeAsync(this, Policy.DeleteEvent, cancellation);
 
-        if (await repository.DeleteEventAsync(id, cancellation) is Event e)
-            return e.ToOutputData();
+        if (await repository.DeleteEventAsync(id, cancellation) is EventOutputData e)
+            return e;
 
         throw new EventNotFoundException(id, nameof(id));
     }
@@ -87,8 +87,8 @@ public class EventService(
     {
         await appAuthorization.AuthorizeAsync(this, Policy.GetEvents, cancellation);
 
-        if (await repository.GetEventAsync(id, cancellation) is Event e)
-            return e.ToOutputData();
+        if (await repository.GetEventAsync(id, cancellation) is EventOutputData e)
+            return e;
 
         throw new EventNotFoundException(id, nameof(id));
     }
@@ -97,8 +97,8 @@ public class EventService(
     {
         await appAuthorization.AuthorizeAsync(this, Policy.ModifyEvent, cancellation);
 
-        if (await repository.UpdateEventAsync(id, e => data.Update(e), cancellation) is Event updated)
-            return updated.ToOutputData();
+        if (await repository.UpdateEventAsync(id, e => data.Update(e), cancellation) is EventOutputData updated)
+            return updated;
 
         throw new EventNotFoundException(id, nameof(id));
     }
@@ -106,6 +106,5 @@ public class EventService(
     async Task<IEnumerable<EventOutputData>> IEventService.GetTopEventsAsync(CancellationToken cancellation)
         => await repository
             .GetTopEventsByFillRate(10, cancellation)
-            .Select(e => e.ToOutputData())
             .ToListAsync(cancellation);
 }

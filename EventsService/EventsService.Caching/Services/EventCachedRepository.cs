@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using Common.Caching;
 using EventsService.Application;
+using EventsService.Application.DTO;
 using EventsService.Caching.Configuration;
 using EventsService.Domain;
 using Microsoft.Extensions.Options;
@@ -18,16 +19,16 @@ public class EventCachedRepository(
     static string EventKey(Guid id) => $"event:{id}";
     static readonly string TopEventKey = "events:top";
 
-    public async Task<Event> AddEventAsync(Event @event, CancellationToken cancellation)
+    async Task<EventOutputData> IEventCachedRepository.AddEventAsync(Event @event, CancellationToken cancellation)
     {
-        var addedEvent = await repository.AddEventAsync(@event, cancellation);
+        var addedEvent = (await repository.AddEventAsync(@event, cancellation)).ToOutputData();
         await UpdateEventCache(addedEvent, cancellation);
         return addedEvent;
     }
 
-    public async Task<Event?> DeleteEventAsync(Guid id, CancellationToken cancellation)
+    async Task<EventOutputData?> IEventCachedRepository.DeleteEventAsync(Guid id, CancellationToken cancellation)
     {
-        if (await repository.DeleteEventAsync(id, cancellation) is Event deletedEvent)
+        if ((await repository.DeleteEventAsync(id, cancellation))?.ToOutputData() is EventOutputData deletedEvent)
         {
             await DeleteEventCache(deletedEvent, cancellation);
             return deletedEvent;
@@ -35,9 +36,9 @@ public class EventCachedRepository(
         return null;
     }
 
-    public async Task<Event?> ExecuteEventBookingAsync(Guid bookingId, Guid eventId, Guid userId, Func<EventBooking, bool> action, CancellationToken cancellation)
+    async Task<EventOutputData?> IEventCachedRepository.ExecuteEventBookingAsync(Guid bookingId, Guid eventId, Guid userId, Func<EventBooking, bool> action, CancellationToken cancellation)
     {
-        if (await repository.ExecuteEventBookingAsync(bookingId, eventId, userId, action, cancellation) is Event updatedEvent)
+        if ((await repository.ExecuteEventBookingAsync(bookingId, eventId, userId, action, cancellation))?.ToOutputData() is EventOutputData updatedEvent)
         {
             await DeleteEventCache(updatedEvent, cancellation);
             return updatedEvent;
@@ -46,12 +47,12 @@ public class EventCachedRepository(
         return null;
     }
 
-    public async Task<Event?> GetEventAsync(Guid id, CancellationToken cancellation)
+    async Task<EventOutputData?> IEventCachedRepository.GetEventAsync(Guid id, CancellationToken cancellation)
     {
-        if (await cache.GetAsync<Event>(EventKey(id), cancellation) is Event cachedEvent)
+        if (await cache.GetAsync<EventOutputData>(EventKey(id), cancellation) is EventOutputData cachedEvent)
             return cachedEvent;
 
-        if (await repository.GetEventAsync(id, cancellation) is Event foundEvent)
+        if ((await repository.GetEventAsync(id, cancellation))?.ToOutputData() is EventOutputData foundEvent)
         {
             await UpdateEventCache(foundEvent, cancellation);
             return foundEvent;
@@ -63,9 +64,9 @@ public class EventCachedRepository(
     public IQueryable<Event> GetEvents(Expression<Func<Event, bool>>? filter = null)
         => repository.GetEvents(filter);
 
-    public async IAsyncEnumerable<Event> GetTopEventsByFillRate(int count, [EnumeratorCancellation] CancellationToken cancellation)
+    async IAsyncEnumerable<EventOutputData> IEventCachedRepository.GetTopEventsByFillRate(int count, [EnumeratorCancellation] CancellationToken cancellation)
     {
-        var cached = await cache.GetAsync<List<Event>>(TopEventKey, cancellation).ConfigureAwait(false);
+        var cached = await cache.GetAsync<List<EventOutputData>>(TopEventKey, cancellation).ConfigureAwait(false);
 
         if (cached != null)
         {
@@ -74,15 +75,15 @@ public class EventCachedRepository(
         }
 
         IAsyncEnumerable<Event> top = repository.GetTopEventsByFillRate(count, cancellation);
-        List<Event> list = await top.ToListAsync(cancellation).ConfigureAwait(false);
+        List<EventOutputData> list = await top.Select(e => e.ToOutputData()).ToListAsync(cancellation).ConfigureAwait(false);
         await cache.SetAsync(TopEventKey, list, TimeSpan.FromSeconds(_option.TopEventsTtlSeconds), cancellation).ConfigureAwait(false);
 
         foreach (var item in list) yield return item;
     }
 
-    public async Task<Event?> UpdateEventAsync(Guid id, Action<Event> update, CancellationToken cancellation)
+    async Task<EventOutputData?> IEventCachedRepository.UpdateEventAsync(Guid id, Action<Event> update, CancellationToken cancellation)
     {
-        if (await repository.UpdateEventAsync(id, update, cancellation) is Event updatedEvent)
+        if ((await repository.UpdateEventAsync(id, update, cancellation))?.ToOutputData() is EventOutputData updatedEvent)
         {
             await DeleteEventCache(updatedEvent, cancellation);
             return updatedEvent;
@@ -91,10 +92,10 @@ public class EventCachedRepository(
         return null;
     }
 
-    Task UpdateEventCache(Event cached, CancellationToken cancellation)
+    Task UpdateEventCache(EventOutputData cached, CancellationToken cancellation)
         => cache.SetAsync(EventKey(cached.Id), cached, TimeSpan.FromSeconds(_option.EventTtlSeconds), cancellation);
 
-    Task DeleteEventCache(Event cached, CancellationToken cancellation)
+    Task DeleteEventCache(EventOutputData cached, CancellationToken cancellation)
         => cache.RemoveAsync(EventKey(cached.Id), cancellation);
 
 }

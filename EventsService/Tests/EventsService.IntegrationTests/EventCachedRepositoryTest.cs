@@ -75,7 +75,7 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
         var eventAdded = await verifyRepository.GetEventAsync(@event.Id, CancellationToken.None);
 
         Assert.NotNull(eventAdded);
-        Assert.Equal(info, eventAdded.ToOutputData());
+        Assert.Equal(info, eventAdded);
     }
 
     [Trait(Category.Name, Category.Cache)]
@@ -101,7 +101,7 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
         await using var workContext = CreateDbContext();
         IEventCachedRepository workRepository = CreateRepository(workContext);
 
-        Event? modified = await workRepository.UpdateEventAsync(@event.Id, e =>
+        EventOutputData? modified = await workRepository.UpdateEventAsync(@event.Id, e =>
         {
             e.Title = "New Title";
             e.Description = "New Description";
@@ -109,16 +109,13 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
             e.EndAt = @event.EndAt.AddHours(2);
         }, CancellationToken.None);
 
-        var infoModified = modified?.ToOutputData();
-
         // Then
         await using var verifyContext = CreateDbContext();
         IEventCachedRepository verifyRepository = CreateRepository(verifyContext);
         var updated = await verifyRepository.GetEventAsync(@event.Id, CancellationToken.None);
-        var infoUpdated = updated?.ToOutputData();
 
-        Assert.NotNull(infoUpdated);
-        Assert.Equal(infoModified, infoUpdated);
+        Assert.NotNull(updated);
+        Assert.Equal(modified, updated);
     }
 
     [Trait(Category.Name, Category.Cache)]
@@ -153,7 +150,7 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
         var found = await verifyRepository.GetEventAsync(@event.Id, CancellationToken.None);
 
         Assert.Null(found);
-        Assert.Equal(info, deleting?.ToOutputData());
+        Assert.Equal(info, deleting);
     }
 
     [Trait(Category.Name, Category.Cache)]
@@ -209,8 +206,7 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
             await using var context = CreateDbContext();
             IEventCachedRepository repository = CreateRepository(context);
             return await repository
-                .GetTopEventsByFillRate(topCount, CancellationToken.None)
-                .Select(e => e.ToOutputData())
+                .GetTopEventsByFillRate(topCount, CancellationToken.None)                
                 .ToListAsync();
         }
 
