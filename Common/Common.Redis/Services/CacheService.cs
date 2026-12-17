@@ -38,7 +38,7 @@ public class CacheService(
         try
         {
             var json = JsonSerializer.Serialize(value);
-            await _db.Value.StringSetAsync(key, json, ttl ?? TimeSpan.FromSeconds(_options.DefaultTtlSeconds), When.Always);
+            await _db.Value.StringSetAsync(key, json, ttl ?? TimeSpan.FromSeconds(_options.DefaultTtlSeconds), false, When.Always, CommandFlags.None);
         }
         catch (RedisException exception)
         {

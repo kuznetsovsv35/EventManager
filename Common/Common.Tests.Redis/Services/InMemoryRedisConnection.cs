@@ -26,9 +26,13 @@ public class InMemoryRedisConnection : IRedisConnection
 
         mockDb
             .Setup(d => d.StringSetAsync(
-                It.IsAny<RedisKey>(), It.IsAny<RedisValue>(), It.IsAny<TimeSpan?>(),
-                It.IsAny<When>(), It.IsAny<CommandFlags>()))
-            .ReturnsAsync((RedisKey key, RedisValue value, TimeSpan? ttl, When _, CommandFlags _) =>
+                It.IsAny<RedisKey>(),
+                It.IsAny<RedisValue>(),
+                It.IsAny<TimeSpan?>(),
+                It.IsAny<bool>(),
+                It.IsAny<When>(),
+                It.IsAny<CommandFlags>()))            
+            .ReturnsAsync((RedisKey key, RedisValue value, TimeSpan? ttl, bool _, When _, CommandFlags _) =>
             {
                 _store[key] = new RedisItem(value, DateTime.UtcNow, ttl ?? TimeSpan.FromSeconds(1));
                 return true;
