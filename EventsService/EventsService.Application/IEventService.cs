@@ -21,7 +21,7 @@ public interface IEventService
     /// </summary>
     /// <param name="cancellation"></param>
     /// <returns></returns>
-    Task<IEnumerable<EventOutputData>> GetTopEventsAsync(CancellationToken cancellation);
+    Task<IEnumerable<EventOutputData>> GetTopEventsAsync(int count, CancellationToken cancellation);
 
     /// <summary>
     /// Возвращает отфильтрованный набор.

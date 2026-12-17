@@ -103,8 +103,8 @@ public class EventService(
         throw new EventNotFoundException(id, nameof(id));
     }
 
-    async Task<IEnumerable<EventOutputData>> IEventService.GetTopEventsAsync(CancellationToken cancellation)
+    async Task<IEnumerable<EventOutputData>> IEventService.GetTopEventsAsync(int count, CancellationToken cancellation)
         => await repository
-            .GetTopEventsByFillRate(10, cancellation)
+            .GetTopEventsByFillRate(count, cancellation)
             .ToListAsync(cancellation);
 }

@@ -26,7 +26,7 @@ public class EventsController(IEventService eventService) : ControllerBase
     [HttpGet("/events/top")]
     [ProducesResponseType<IEnumerable<EventOutputData>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<EventOutputData>>> GetTopEvents(CancellationToken cancellation)
-        => Ok(await eventService.GetTopEventsAsync(cancellation));
+        => Ok(await eventService.GetTopEventsAsync(10, cancellation));
 
     [HttpGet("/events/{id:guid}")]
     [ProducesResponseType<EventOutputData>(StatusCodes.Status200OK)]
