@@ -26,10 +26,10 @@ public class CacheService(
                 ? JsonSerializer.Deserialize<T>(value.ToString())
                 : default;
         }
-        catch (RedisException exception)
-        {
-            logger.LogError("Unable get value for key {key} ({message}).", key, exception.Message);
-        }
+        catch (Exception exception)
+            when (HandleException(exception, $"Unable get value for key {key}"))
+        { }
+
         return default;
     }
 
@@ -40,21 +40,33 @@ public class CacheService(
             var json = JsonSerializer.Serialize(value);
             await _db.Value.StringSetAsync(key, json, ttl ?? TimeSpan.FromSeconds(_options.DefaultTtlSeconds), false, When.Always, CommandFlags.None);
         }
-        catch (RedisException exception)
-        {
-            logger.LogError("Unable set/update value for key {key} ({message}).", key, exception.Message);
-        }
+        catch (Exception exception)
+            when (HandleException(exception, $"Unable set/update value for key {key}"))
+        { }
     }
 
     public async Task RemoveAsync(string key, CancellationToken ct = default)
     {
-        try
+        try { await _db.Value.KeyDeleteAsync(key); }
+        catch (Exception exception)
+            when (HandleException(exception, $"Unable remove value for key {key}"))
+        { }
+    }
+
+    bool HandleException(Exception ex, string operation)
+    {
+        string? message = ex switch
         {
-            await _db.Value.KeyDeleteAsync(key);
-        }
-        catch (RedisException exception)
+            RedisException { Message: string s } => s,
+            RedisTimeoutException { Message: string s } => s,
+            _ => null
+        };
+
+        if (message is not null)
         {
-            logger.LogError("Unable remove value for key {key} ({message}).", key, exception.Message);
+            logger.LogError("{operation} ({message}).", operation, message);
+            return true;
         }
+        return false;
     }
 }
