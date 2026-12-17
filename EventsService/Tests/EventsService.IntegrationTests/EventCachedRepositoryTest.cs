@@ -5,6 +5,7 @@ using Common.Tests;
 using Common.Tests.Redis.Services;
 using EventsService.Application;
 using EventsService.Application.DTO;
+using EventsService.Caching;
 using EventsService.Caching.Configuration;
 using EventsService.Caching.Services;
 using EventsService.Database;
@@ -31,12 +32,12 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
         CreateOptions(() => new RedisOptions
         {
             ConnectionString = string.Empty,
-            ConnectTimeoutMilliseconds = 1,
+            ConnectTimeoutMilliseconds = 1000,
             ConnectRetry = 1,
-            DefaultTtlSeconds = 1
+            DefaultTtlSeconds = 5
         }),
-            new InMemoryRedisConnection(),
-            new Mock<ILogger<CacheService>>().Object);
+        new InMemoryRedisConnection(),
+        new Mock<ILogger<CacheService>>().Object);
 
     static IEventCachedRepository CreateRepository(EventsDbContext db)
         => new EventCachedRepository(
@@ -44,10 +45,10 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
             _cache,
             CreateOptions(() => new CacheOptions()
             {
-                EventTtlSeconds = 5,
-                TopEventsTtlSeconds = 30
+                EventTtlSeconds = 300,
+                TopEventsTtlSeconds = 60
             }));
-
+  
     [Trait(Category.Name, Category.Cache)]
     [Fact]
     public async Task AddNewEvent_Success()
@@ -73,9 +74,11 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
         await using var verifyContext = CreateDbContext();
         IEventCachedRepository verifyRepository = CreateRepository(verifyContext);
         var eventAdded = await verifyRepository.GetEventAsync(@event.Id, CancellationToken.None);
+        var eventCached = await _cache.GetAsync<EventOutputData>(CacheKeys.EventKey(@event.Id));
 
         Assert.NotNull(eventAdded);
         Assert.Equal(info, eventAdded);
+        Assert.Equal(info, eventCached);
     }
 
     [Trait(Category.Name, Category.Cache)]
@@ -110,12 +113,15 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
         }, CancellationToken.None);
 
         // Then
+        var cached = await _cache.GetAsync<EventOutputData>(CacheKeys.EventKey(@event.Id), CancellationToken.None);
+
         await using var verifyContext = CreateDbContext();
         IEventCachedRepository verifyRepository = CreateRepository(verifyContext);
         var updated = await verifyRepository.GetEventAsync(@event.Id, CancellationToken.None);
 
         Assert.NotNull(updated);
         Assert.Equal(modified, updated);
+        Assert.Null(cached);
     }
 
     [Trait(Category.Name, Category.Cache)]
@@ -148,9 +154,11 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
         await using var verifyContext = CreateDbContext();
         IEventCachedRepository verifyRepository = CreateRepository(verifyContext);
         var found = await verifyRepository.GetEventAsync(@event.Id, CancellationToken.None);
+        var cached = await _cache.GetAsync<EventOutputData>(CacheKeys.EventKey(@event.Id));
 
         Assert.Null(found);
         Assert.Equal(info, deleting);
+        Assert.Null(cached);
     }
 
     [Trait(Category.Name, Category.Cache)]
@@ -212,6 +220,8 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
 
         var actual = await GetActual();
 
+        var cached = await _cache.GetAsync<List<EventOutputData>>(CacheKeys.TopEventsKey(topCount));
+
         // Then
         Assert.Equal(expected, actual);
 
@@ -224,5 +234,6 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
 
         checkSorted(expected);
         checkSorted(actual);
+        Assert.Equal(actual, cached);
     }
 }
