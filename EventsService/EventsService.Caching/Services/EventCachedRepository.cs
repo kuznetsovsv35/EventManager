@@ -47,7 +47,7 @@ public class EventCachedRepository(
     async Task<EventOutputData?> IEventCachedRepository.GetEventAsync(Guid id, CancellationToken cancellation)
     {
         string key = CacheKeys.EventKey(id);
-        
+
         if (await cache.GetAsync<EventOutputData>(key, cancellation) is EventOutputData cachedEvent)
             return cachedEvent;
 
@@ -92,7 +92,7 @@ public class EventCachedRepository(
         return null;
     }
 
-    Task UpdateEventCache(string key,  EventOutputData cached, CancellationToken cancellation)
+    Task UpdateEventCache(string key, EventOutputData cached, CancellationToken cancellation)
         => cache.SetAsync(key, cached, TimeSpan.FromSeconds(_option.EventTtlSeconds), cancellation);
 
     Task DeleteEventCache(string key, EventOutputData cached, CancellationToken cancellation)

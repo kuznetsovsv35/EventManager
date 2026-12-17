@@ -31,7 +31,7 @@ public class InMemoryRedisConnection : IRedisConnection
                 It.IsAny<TimeSpan?>(),
                 It.IsAny<bool>(),
                 It.IsAny<When>(),
-                It.IsAny<CommandFlags>()))            
+                It.IsAny<CommandFlags>()))
             .ReturnsAsync((RedisKey key, RedisValue value, TimeSpan? ttl, bool _, When _, CommandFlags _) =>
             {
                 _store[key] = new RedisItem(value, DateTime.UtcNow, ttl ?? TimeSpan.FromSeconds(1));

@@ -58,5 +58,5 @@ public interface IEventCachedRepository
     /// </summary>
     /// <param name="cancellation"></param>
     /// <returns></returns>
-    IAsyncEnumerable<EventOutputData> GetTopEventsByFillRate(int count, CancellationToken cancellationToken);    
+    IAsyncEnumerable<EventOutputData> GetTopEventsByFillRate(int count, CancellationToken cancellationToken);
 }

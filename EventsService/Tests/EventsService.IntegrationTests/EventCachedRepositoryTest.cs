@@ -48,7 +48,7 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
                 EventTtlSeconds = 300,
                 TopEventsTtlSeconds = 60
             }));
-  
+
     [Trait(Category.Name, Category.Cache)]
     [Fact]
     public async Task AddNewEvent_Success()
@@ -214,7 +214,7 @@ public class EventCachedRepositoryTest(ContainerWrapper testContainer) : Databas
             await using var context = CreateDbContext();
             IEventCachedRepository repository = CreateRepository(context);
             return await repository
-                .GetTopEventsByFillRate(topCount, CancellationToken.None)                
+                .GetTopEventsByFillRate(topCount, CancellationToken.None)
                 .ToListAsync();
         }
 
