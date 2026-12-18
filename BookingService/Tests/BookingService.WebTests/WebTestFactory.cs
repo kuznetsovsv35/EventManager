@@ -10,6 +10,8 @@ using Common.Kafka;
 using Common.Tests.AspNetCore;
 using Common.Tests.AspNetCore.Services;
 using Moq;
+using Microsoft.Extensions.Options;
+using Common.Kafka.Configuration;
 
 namespace BookingService.WebTests;
 
@@ -44,7 +46,7 @@ public class WebTestFactory : WebApplicationFactory<Program>, IAsyncLifetime
             // Исключение фонового процесс.
             RemoveService<IHostedService>(services, d => d.ImplementationType == typeof(AppBackgroundService));
             // Kafka
-            RemoveService<IEventPublisherConfig>(services);
+            RemoveService<IOptions<EventPublisherConfig>>(services);
             RemoveService<IEventPublisher>(services);
 
             services.AddDbContext<BookingsDbContext>(options =>

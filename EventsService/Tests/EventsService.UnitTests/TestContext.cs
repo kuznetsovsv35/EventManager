@@ -1,4 +1,5 @@
 using Authorization;
+using Common.Caching;
 using Common.Contracts.Kafka;
 using Common.Data;
 using Common.Infrastructure.Services;
@@ -7,11 +8,14 @@ using Common.Services;
 using Common.Synchronization;
 using EventsService.Application;
 using EventsService.Application.Services;
+using EventsService.Caching.Configuration;
+using EventsService.Caching.Services;
 using EventsService.Database.Repositories;
 using EventsService.Domain;
 using EventsService.Kafka.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace EventsService.UnitTests;
@@ -21,6 +25,38 @@ namespace EventsService.UnitTests;
 /// </summary>
 public class TestContext
 {
+    static CacheOptions _cacheOpts = new()
+    {
+        EventTtlSeconds = 5,
+        TopEventsTtlSeconds = 30
+    };
+
+    static ICacheService CreateCacheService()
+    {
+        Mock<ICacheService> mock = new();
+        mock
+            .Setup(x => x.GetAsync<Event>(It.IsAny<string>(), CancellationToken.None))
+            .Returns(() => Task.FromResult<Event?>(null));
+        mock
+            .Setup(x => x.SetAsync<Event>(It.IsAny<string>(), It.IsAny<Event>(), TimeSpan.FromSeconds(_cacheOpts.EventTtlSeconds), CancellationToken.None))
+            .Returns(() => Task.CompletedTask);
+        mock
+            .Setup(x => x.RemoveAsync(It.IsAny<string>(), CancellationToken.None))
+            .Returns(() => Task.CompletedTask);
+
+        return mock.Object;
+    }
+
+    static ICacheService _cache = CreateCacheService();
+
+    static IOptions<CacheOptions> CreateOptions()
+    {
+        Mock<IOptions<CacheOptions>> mock = new();
+        mock.SetupGet(x => x.Value).Returns(_cacheOpts);
+        return mock.Object;
+    }
+    static IOptions<CacheOptions> _options = CreateOptions();
+
     readonly IServiceCollection _services;
 
     public TestContext()
@@ -49,7 +85,10 @@ public class TestContext
                 mock.SetupGet(x => x.CurrentUser).Returns(currentUser.Object);
                 return mock.Object;
             })
-            .AddSingleton<IEventSubscriber<BookingActionMessage>, BookingActionSubscriber>();
+            .AddSingleton<IEventSubscriber<BookingActionMessage>, BookingActionSubscriber>()
+            .AddSingleton(_ => _cache)
+            .AddScoped<IEventCachedRepository, EventCachedRepository>()
+            .AddSingleton(_ => _options);
     }
 
     public IServiceProvider CreateServiceProvider() => _services.BuildServiceProvider();

@@ -21,7 +21,7 @@ public class BookingsServiceTest(WebTestFactory factory) : WebTestBase(factory)
         BookingInfo? created = postResponse?.Content is not null
             ? await ReadJsonAsync<BookingInfo>(postResponse.Content)
             : null;
-        
+
         var location = postResponse?.Headers.Location?.ToString();
 
         var getResponse = location is not null

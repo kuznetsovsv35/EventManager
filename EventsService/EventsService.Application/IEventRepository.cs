@@ -9,7 +9,7 @@ namespace EventsService.Application;
 public interface IEventRepository
 {
     /// <summary>
-    /// Возвращает объект для получения списка объект (опционально фильтр)
+    /// Возвращает объект для получения списка событий (опционально фильтр)
     /// </summary>
     /// <param name="filter"></param>
     /// <returns></returns>
@@ -34,7 +34,7 @@ public interface IEventRepository
     /// <param name="event"></param>
     /// <param name="cancellation"></param>
     /// <returns></returns>
-    Task<Event?> UpdateEventAsync(Event @event, CancellationToken cancellation);
+    Task<Event?> UpdateEventAsync(Guid id, Action<Event> update, CancellationToken cancellation);
     /// <summary>
     /// Удаляет событие по идентификатору.
     /// </summary>
@@ -48,8 +48,14 @@ public interface IEventRepository
     /// <param name="action"></param>
     /// <param name="cancellation"></param>
     /// <returns></returns>
-    Task ExecuteEventBookingAsync(
+    Task<Event?> ExecuteEventBookingAsync(
         Guid bookingId,
-        Guid EventId, Guid userId,
+        Guid eventId, Guid userId,
         Func<EventBooking, bool> action, CancellationToken cancellation);
+    /// <summary>
+    /// Возвращает объект для получения популярных событий по убыванию коэффициента заполнения.
+    /// </summary>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    IAsyncEnumerable<Event> GetTopEventsByFillRate(int count, CancellationToken cancellationToken);
 }

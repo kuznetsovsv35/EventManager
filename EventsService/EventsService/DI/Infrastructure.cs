@@ -3,6 +3,7 @@ using Common.Infrastructure.DI;
 using Common.Infrastructure.Services;
 using Database.Postgres.DI;
 using EventsService.Application;
+using EventsService.Caching.DI;
 using EventsService.Database;
 using EventsService.Database.Repositories;
 using EventsService.Domain;
@@ -19,10 +20,11 @@ public static partial class DependencyInjection
             .ConfigureDatabase<EventsDbContext>(config, environment.IsDevelopment())
             .AddScoped<IPaginator<Event>, PaginateService<Event>>()
             .AddScoped<IEventRepository, EventRepository>()
-            .ConfigureKafka(config)
+            .ConfigureKafka()
             .AddControllers().ConfigureJsonSerializer().Services
             .AddHealthChecks()
-            .AddNpgSql(config.GetConnectionString("Default")!).Services;
+            .AddNpgSql(config.GetConnectionString("Default")!).Services
+            .ConfigureCache();
 
     public static Task RunInfrastructure(this IServiceProvider serviceProvider, CancellationToken cancellation)
         => serviceProvider.PrepareDatabase<EventsDbContext>(cancellation, (dbContext, cancellation)

@@ -22,7 +22,7 @@ public static partial class DependencyInjection
                 .AddPolicy(Policy.ChangePassword, UserRole.Admin, UserRole.User)
                 .AddPolicy(Policy.DeleteUser, UserRole.Admin);
         });
-        
+
         services.AddControllers();
         services.AddEndpointsApiExplorer();
         services.ConfigureSwagger();

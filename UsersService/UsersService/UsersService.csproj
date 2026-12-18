@@ -8,8 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
@@ -17,9 +17,9 @@
     <ProjectReference Include="../../Common/Common.Middleware/Common.Middleware.csproj" />
     <ProjectReference Include="../../Common/Common.Swagger/Common.Swagger.csproj" />
     <ProjectReference Include="../../Common/Database.Postgres/Database.Postgres.csproj" />
+    <ProjectReference Include="../../Common/Common.Infrastructure/Common.Infrastructure.csproj" />
     <ProjectReference Include="../UsersService.Database/UsersService.Database.csproj" />
     <ProjectReference Include="../UsersService.Infrastructure/UsersService.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\Common\Common.Infrastructure\Common.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

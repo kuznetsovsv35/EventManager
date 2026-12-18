@@ -14,7 +14,14 @@ public interface IEventService
     /// <param name="filterParams">Параметры фильтра.</param>
     /// <param name="pageParams">Параметры разбивки.</param>
     /// <returns></returns>
-    Task<PaginateResult<EventOutputData>> GetEvents(FilterParams? filterParams, PageParams pageParams, CancellationToken cancellation);
+    Task<PaginateResult<EventOutputData>> GetEventsAsync(FilterParams? filterParams, PageParams pageParams, CancellationToken cancellation);
+
+    /// <summary>
+    /// Возвращает 10 топ по популярности события.
+    /// </summary>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    Task<IEnumerable<EventOutputData>> GetTopEventsAsync(int count, CancellationToken cancellation);
 
     /// <summary>
     /// Возвращает отфильтрованный набор.

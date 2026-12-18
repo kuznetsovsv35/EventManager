@@ -14,7 +14,7 @@ public class BookingActionSubscriber(
     public async Task HandleMessage(BookingActionMessage message, CancellationToken cancellation)
     {
         await using var scope = scopeFactory.CreateAsyncScope();
-        var events = scope.ServiceProvider.GetRequiredService<IEventRepository>();
+        var events = scope.ServiceProvider.GetRequiredService<IEventCachedRepository>();
         await events.ExecuteEventBookingAsync(message.BookingId, message.EventId, message.UserId, (eventBooking) =>
         {
             if (
@@ -42,7 +42,7 @@ public class BookingActionSubscriber(
             catch (InvalidEventOperationException ex)
             {
                 eventBooking.Cancel();
-                logger.LogError(ex.Message);
+                logger.LogError("{Message}", ex.Message);
             }
 
             return true;
