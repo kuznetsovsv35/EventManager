@@ -7,6 +7,7 @@ using Common.Kafka;
 using Common.Services;
 using Common.Synchronization;
 using EventsService.Application;
+using EventsService.Application.DTO;
 using EventsService.Application.Services;
 using EventsService.Caching.Configuration;
 using EventsService.Caching.Services;
@@ -35,10 +36,10 @@ public class TestContext
     {
         Mock<ICacheService> mock = new();
         mock
-            .Setup(x => x.GetAsync<Event>(It.IsAny<string>(), CancellationToken.None))
-            .Returns(() => Task.FromResult<Event?>(null));
+            .Setup(x => x.GetAsync<EventOutputData>(It.IsAny<string>(), CancellationToken.None))
+            .Returns(() => Task.FromResult<EventOutputData?>(null));
         mock
-            .Setup(x => x.SetAsync<Event>(It.IsAny<string>(), It.IsAny<Event>(), TimeSpan.FromSeconds(_cacheOpts.EventTtlSeconds), CancellationToken.None))
+            .Setup(x => x.SetAsync(It.IsAny<string>(), It.IsAny<EventOutputData>(), TimeSpan.FromSeconds(_cacheOpts.EventTtlSeconds), CancellationToken.None))
             .Returns(() => Task.CompletedTask);
         mock
             .Setup(x => x.RemoveAsync(It.IsAny<string>(), CancellationToken.None))
