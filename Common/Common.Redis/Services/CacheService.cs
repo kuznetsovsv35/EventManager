@@ -65,7 +65,7 @@ public class CacheService(
         {
             RedisException { Message: string s } => s,
             RedisTimeoutException { Message: string s } => s,
-            JsonException { Message: string s} => s,
+            JsonException { Message: string s } => s,
             _ => null
         };
 
