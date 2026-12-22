@@ -1,20 +1,33 @@
 # syntax=docker/dockerfile:1
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /
-
 COPY Common/ ./Common/
 COPY UsersService/ ./UsersService
+RUN find . -name *.csproj -exec dotnet restore {} \;
+COPY --link . .
+RUN dotnet publish UsersService/UsersService/UsersService.csproj -c Release -o /app/publish -p:UseAppHost=false
 
-WORKDIR /
-RUN dotnet publish "UsersService/UsersService/UsersService.csproj" -c Release -o /app/publish /p:UseAppHost=false
+FROM build AS test
+RUN dotnet test UsersService/Tests/UsersService.IntegrationTests/UsersService.IntegrationTests.csproj \
+    -c Release --no-restore \
+    --logger "trx;LogFileName=results.trx" \
+    --results-directory /app/tests/integration
+RUN dotnet test UsersService/Tests/UsersService.UnitTests/UsersService.UnitTests.csproj \
+    -c Release --no-restore \
+    --logger "trx;LogFileName=results.trx" \
+    --results-directory /app/tests/unit
+RUN dotnet test UsersService/Tests/UsersService.WebTests/UsersService.WebTests.csproj \
+    -c Release --no-restore \
+    --logger "trx;LogFileName=results.trx" \
+    --results-directory /app/tests/web
+
+FROM test AS publish
+RUN dotnet publish UsersService/UsersService/UsersService.csproj -c Release -o /app/publish -p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
-
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/
-
 WORKDIR /app
 EXPOSE 8080
-
-COPY --from=build /app/publish/ .
-
+COPY --from=publish /app/publish/ .
 ENTRYPOINT ["dotnet", "UsersService.dll"]

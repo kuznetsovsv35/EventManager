@@ -1,20 +1,33 @@
 # syntax=docker/dockerfile:1
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /
-
 COPY Common/ ./Common/
 COPY EventsService/ ./EventsService
+RUN find . -name *.csproj -exec dotnet restore {} \;
+COPY --link . .
+RUN dotnet publish "EventsService/EventsService/EventsService.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
-WORKDIR /
+FROM build AS test
+RUN dotnet test EventsService/Tests/EventsService.IntegrationTests/EventsService.IntegrationTests.csproj \
+    -c Release --no-restore \
+    --logger "trx;LogFileName=results.trx" \
+    --results-directory /app/tests/integration
+RUN dotnet test EventsService/Tests/EventsService.UnitTests/EventsService.UnitTests.csproj \
+    -c Release --no-restore \
+    --logger "trx;LogFileName=results.trx" \
+    --results-directory /app/tests/unit
+RUN dotnet test EventsService/Tests/EventsService.WebTests/EventsService.WebTests.csproj \
+    -c Release --no-restore \
+    --logger "trx;LogFileName=results.trx" \
+    --results-directory /app/tests/web
+
+FROM test AS publish
 RUN dotnet publish "EventsService/EventsService/EventsService.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
-
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/
-
 WORKDIR /app
 EXPOSE 8080
-
-COPY --from=build /app/publish/ .
-
+COPY --from=publish /app/publish/ .
 ENTRYPOINT ["dotnet", "EventsService.dll"]
