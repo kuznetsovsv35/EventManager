@@ -2,6 +2,7 @@ using Common.Caching;
 using Common.Tests;
 using EventsService.Application;
 using EventsService.Application.DTO;
+using EventsService.Caching;
 using EventsService.Caching.Configuration;
 using EventsService.Caching.Services;
 using EventsService.Domain;
@@ -39,8 +40,6 @@ public class EventCachedRepositoryTests
         };
     }
 
-    static string EventKey(Guid id) => $"event:{id}";
-
     [Trait(Category.Name, Category.Cache)]
     [Fact]
     public async Task GetAsync_CacheHit_ReturnsFromCache_DoesNotCallDb()
@@ -50,7 +49,7 @@ public class EventCachedRepositoryTests
         var eventId = cached.Id;
 
         _cache
-            .Setup(c => c.GetAsync<EventOutputData>(EventKey(cached.Id), It.IsAny<CancellationToken>()))
+            .Setup(c => c.GetAsync<EventOutputData>(CacheKeys.EventKey(cached.Id), It.IsAny<CancellationToken>()))
             .ReturnsAsync(cached);
 
         // Act
@@ -71,9 +70,9 @@ public class EventCachedRepositoryTests
         var fromDb = TestEvent();
         var fromDbInfo = fromDb.ToOutputData();
         var existingId = fromDb.Id;
-        var existingKey = EventKey(existingId);
+        var existingKey = CacheKeys.EventKey(existingId);
         var missId = Guid.NewGuid();
-        var missKey = EventKey(missId);
+        var missKey = CacheKeys.EventKey(missId);
 
         _cache
             .Setup(c => c.GetAsync<EventOutputData?>(missKey, It.IsAny<CancellationToken>()))
@@ -100,7 +99,7 @@ public class EventCachedRepositoryTests
         // Arrange
         var test = TestEvent();
         var info = test.ToOutputData();
-        var key = EventKey(test.Id);
+        var key = CacheKeys.EventKey(test.Id);
 
         _inner
             .Setup(r => r.AddEventAsync(test, It.IsAny<CancellationToken>()))
@@ -121,7 +120,7 @@ public class EventCachedRepositoryTests
         // Arrange
         var test = TestEvent();
         var eventId = test.Id;
-        var key = EventKey(test.Id);
+        var key = CacheKeys.EventKey(test.Id);
 
         _inner
             .Setup(r => r.UpdateEventAsync(eventId, It.IsAny<Action<Event>>(), It.IsAny<CancellationToken>()))
@@ -142,7 +141,7 @@ public class EventCachedRepositoryTests
         // Arrange
         var test = TestEvent();
         var eventId = test.Id;
-        var key = EventKey(eventId);
+        var key = CacheKeys.EventKey(eventId);
 
         _inner
             .Setup(r => r.DeleteEventAsync(eventId, It.IsAny<CancellationToken>()))
