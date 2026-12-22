@@ -27,8 +27,10 @@ public class CacheService(
                 : default;
         }
         catch (Exception exception)
-            when (HandleException(exception, $"Unable get value for key {key}"))
-        { }
+        {
+            if (!HandleException(exception, $"Unable get value for key {key}"))
+                throw;
+        }
 
         return default;
     }
@@ -41,16 +43,20 @@ public class CacheService(
             await _db.Value.StringSetAsync(key, json, ttl ?? TimeSpan.FromSeconds(_options.DefaultTtlSeconds), false, When.Always, CommandFlags.None);
         }
         catch (Exception exception)
-            when (HandleException(exception, $"Unable set/update value for key {key}"))
-        { }
+        {
+            if (!HandleException(exception, $"Unable set/update value for key {key}"))
+                throw;
+        }
     }
 
     public async Task RemoveAsync(string key, CancellationToken ct = default)
     {
         try { await _db.Value.KeyDeleteAsync(key); }
         catch (Exception exception)
-            when (HandleException(exception, $"Unable remove value for key {key}"))
-        { }
+        {
+            if (!HandleException(exception, $"Unable remove value for key {key}"))
+                throw;
+        }
     }
 
     bool HandleException(Exception ex, string operation)
@@ -59,6 +65,7 @@ public class CacheService(
         {
             RedisException { Message: string s } => s,
             RedisTimeoutException { Message: string s } => s,
+            JsonException { Message: string s} => s,
             _ => null
         };
 
