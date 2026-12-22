@@ -25,8 +25,7 @@ public class EventService(
             throw new ArgumentNullException(nameof(data));
 
         var e = data.ToEvent();
-        await repository.AddEventAsync(e, cancellation);
-        return e.ToOutputData();
+        return await repository.AddEventAsync(e, cancellation);
     }
 
     async Task<EventOutputData> IEventService.DeleteEventAsync(Guid id, CancellationToken cancellation)
