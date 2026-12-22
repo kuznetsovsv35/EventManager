@@ -33,6 +33,11 @@ namespace EventsService.Database.Migrations
                     b.Property<DateTime>("EndAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("FillRate")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("NUMERIC(5,2)")
+                        .HasComputedColumnSql("COALESCE(\"ReservedSeats\" * 100.0 / NULLIF(\"TotalSeats\", 0), 0)", true);
+
                     b.Property<int>("ReservedSeats")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -50,6 +55,10 @@ namespace EventsService.Database.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FillRate")
+                        .IsDescending()
+                        .HasDatabaseName("IX_Events_FillRate_Desc");
 
                     b.HasIndex("StartAt")
                         .IsDescending()

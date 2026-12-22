@@ -1,18 +1,22 @@
 using System.Text.Json;
+using Common.Kafka.Configuration;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Common.Kafka.Services;
 
 public class EventConsumer<T>(
-    IEventConsumerConfig<T> config,
+    IOptions<EventConsumerConfig<T>> options,
     JsonSerializerOptions jsonSerializerOptions,
     ILogger<EventConsumer<T>> logger,
     IEventSubscriber<T> subscriber) : BackgroundService
 {
     static readonly TimeSpan RecoveryTime = TimeSpan.FromSeconds(1);
+
+    readonly EventConsumerConfig<T> _config = options.Value;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -24,13 +28,13 @@ public class EventConsumer<T>(
     {
         using var consumer = new ConsumerBuilder<string, string>(new ConsumerConfig
         {
-            BootstrapServers = config.BootstrapServers,
-            GroupId = config.ConsumerGroup,
+            BootstrapServers = _config.BootstrapServers,
+            GroupId = _config.ConsumerGroup,
             AutoOffsetReset = AutoOffsetReset.Earliest,
             EnableAutoCommit = false
         }).Build();
 
-        consumer.Subscribe(config.Topic);
+        consumer.Subscribe(_config.Topic);
 
         while (!cancellation.IsCancellationRequested)
         {
@@ -70,13 +74,13 @@ public class EventConsumer<T>(
 
     async Task EnsureTopic()
     {
-        var adminConfig = new AdminClientConfig { BootstrapServers = config.BootstrapServers };
+        var adminConfig = new AdminClientConfig { BootstrapServers = _config.BootstrapServers };
         using var admin = new AdminClientBuilder(adminConfig).Build();
 
         try
         {
-            var metadata = admin.GetMetadata(config.Topic, TimeSpan.FromSeconds(10));
-            if (metadata.Topics.Any(t => t.Topic == config.Topic && !t.Error.IsError))
+            var metadata = admin.GetMetadata(_config.Topic, TimeSpan.FromSeconds(10));
+            if (metadata.Topics.Any(t => t.Topic == _config.Topic && !t.Error.IsError))
                 return; // уже есть
         }
         catch (KafkaException) { /* метаданные недоступны — попробуем создать */ }
@@ -87,7 +91,7 @@ public class EventConsumer<T>(
             [
                 new TopicSpecification
                 {
-                    Name = config.Topic,
+                    Name = _config.Topic,
                     NumPartitions = 3,
                     ReplicationFactor = 1
                 }

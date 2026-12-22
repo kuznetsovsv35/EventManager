@@ -3,6 +3,7 @@ using EventsService.Application;
 using EventsService.Application.DTO;
 using EventsService.Database.Repositories;
 using EventsService.Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace EventsService.IntegrationTests;
 
@@ -61,13 +62,16 @@ public class EventRepositoryTest(ContainerWrapper testContainer) : DatabaseTestB
         // When
         await using var workContext = CreateDbContext();
         IEventRepository workRepository = new EventRepository(workContext);
-        Event modified = (await workRepository.GetEventAsync(@event.Id, CancellationToken.None))!;
-        modified.Title = "New Title";
-        modified.Description = "New Description";
-        modified.StartAt = @event.StartAt.AddHours(2);
-        modified.EndAt = @event.EndAt.AddHours(2);
-        await workRepository.UpdateEventAsync(modified, CancellationToken.None);
-        var infoModified = modified.ToOutputData();
+
+        Event? modified = await workRepository.UpdateEventAsync(@event.Id, e =>
+        {
+            e.Title = "New Title";
+            e.Description = "New Description";
+            e.StartAt = @event.StartAt.AddHours(2);
+            e.EndAt = @event.EndAt.AddHours(2);
+        }, CancellationToken.None);
+
+        var infoModified = modified?.ToOutputData();
 
         // Then
         await using var verifyContext = CreateDbContext();
@@ -112,5 +116,79 @@ public class EventRepositoryTest(ContainerWrapper testContainer) : DatabaseTestB
 
         Assert.Null(found);
         Assert.Equal(info, deleting?.ToOutputData());
+    }
+
+    [Trait(Category.Name, Category.Repositories)]
+    [Fact]
+    public async Task Top10_Test()
+    {
+        // Given
+        await ResetDatabase();
+        const int eventCount = 20;
+        const int topCount = 10;
+        const int seats = 50;
+        DateTime startAt = DateTime.UtcNow.AddMonths(1);
+        DateTime endAt = startAt.AddHours(2);
+
+        List<Event> events = Enumerable
+            .Range(1, eventCount)
+            .Select(number =>
+            {
+                var e = new Event(seats)
+                {
+                    Title = $"Event {number}",
+                    StartAt = startAt,
+                    EndAt = endAt
+                };
+
+                e.TryReserveSeats(Random.Shared.Next(1, seats));
+                return e;
+            })
+            .ToList();
+
+        {
+            await using var context = CreateDbContext();
+            await context.Events.AddRangeAsync(events);
+            await context.SaveChangesAsync();
+        }
+
+        async Task<List<EventOutputData>> GetExpected()
+        {
+            await using var context = CreateDbContext();
+            return await context.Events
+                .AsNoTracking()
+                .OrderByDescending(e => e.FillRate)
+                .Take(topCount)
+                .Select(e => e.ToOutputData())
+                .ToListAsync();
+        }
+
+        var expected = await GetExpected();
+
+        // When
+        async Task<List<EventOutputData>> GetActual()
+        {
+            await using var context = CreateDbContext();
+            IEventRepository repository = new EventRepository(context);
+            return await repository
+                .GetTopEventsByFillRate(topCount, CancellationToken.None)
+                .Select(e => e.ToOutputData())
+                .ToListAsync();
+        }
+
+        var actual = await GetActual();
+
+        // Then
+        Assert.Equal(expected, actual);
+
+        var checkSorted = (IList<EventOutputData> list)
+            =>
+        {
+            for (int i = 0; i < list.Count - 1; i++)
+                Assert.True(list[i].FillRate >= list[i + 1].FillRate);
+        };
+
+        checkSorted(expected);
+        checkSorted(actual);
     }
 }

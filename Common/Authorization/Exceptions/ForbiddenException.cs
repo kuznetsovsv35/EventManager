@@ -1,5 +1,3 @@
-using Authorization.Domain;
-
 namespace Authorization.Exceptions;
 
 /// <summary>

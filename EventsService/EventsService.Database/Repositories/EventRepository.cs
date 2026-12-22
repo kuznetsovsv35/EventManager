@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using EventsService.Application;
+using EventsService.Database.Private;
 using EventsService.Domain;
-using EventsService.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace EventsService.Database.Repositories;
@@ -17,8 +17,7 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
     }
 
     Task<Event?> IEventRepository.GetEventAsync(Guid id, CancellationToken cancellation)
-        => dbContext.Events.AsNoTracking().SingleOrDefaultAsync(e => e.Id == id, cancellation);
-
+        => dbContext.GetEventById(id, cancellation);
 
     async Task<Event> IEventRepository.AddEventAsync(Event @event, CancellationToken cancellation)
     {
@@ -27,15 +26,20 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
         return @event;
     }
 
-    async Task<Event?> IEventRepository.UpdateEventAsync(Event @event, CancellationToken cancellation)
+    async Task<Event?> IEventRepository.UpdateEventAsync(Guid id, Action<Event> update, CancellationToken cancellation)
     {
-        dbContext.Events.Update(@event);
-        return (await dbContext.SaveChangesAsync(cancellation) > 0) ? @event : null;
+        if (await dbContext.Events.FindAsync([id], cancellation) is Event e)
+        {
+            update(e);
+            await dbContext.SaveChangesAsync(cancellation);
+            return e;
+        }
+        return null;
     }
 
     public async Task<Event?> DeleteEventAsync(Guid id, CancellationToken cancellation)
     {
-        if (await dbContext.Events.FindAsync(id, cancellation) is Event @event)
+        if (await dbContext.Events.FindAsync([id], cancellation) is Event @event)
         {
             dbContext.Events.Remove(@event);
             return (await dbContext.SaveChangesAsync(cancellation) > 0) ? @event : null;
@@ -43,7 +47,7 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
         return null;
     }
 
-    async Task IEventRepository.ExecuteEventBookingAsync(
+    async Task<Event?> IEventRepository.ExecuteEventBookingAsync(
         Guid bookingId, Guid eventId, Guid userId,
         Func<EventBooking, bool> action, CancellationToken cancellation)
     {
@@ -62,6 +66,13 @@ public class EventRepository(EventsDbContext dbContext) : IEventRepository
         {
             eventBooking.UserId = userId;
             await dbContext.SaveChangesAsync(cancellation);
+            return eventBooking.Event;
         }
+
+        return null;
     }
+
+    IAsyncEnumerable<Event> IEventRepository.GetTopEventsByFillRate(int count, CancellationToken cancellation)
+        => dbContext.GetTopEvents(count, cancellation);
+
 }

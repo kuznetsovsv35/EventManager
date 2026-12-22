@@ -13,7 +13,7 @@ namespace EventsService.Application.Services;
 /// <param name="dbContext"></param>
 public class EventService(
     IAppAuthorizationService appAuthorization,
-    IEventRepository repository,
+    IEventCachedRepository repository,
     IFilter<Event> filter,
     IPaginator<Event> paginator) : IEventService
 {
@@ -25,21 +25,20 @@ public class EventService(
             throw new ArgumentNullException(nameof(data));
 
         var e = data.ToEvent();
-        await repository.AddEventAsync(e, cancellation);
-        return e.ToOutputData();
+        return await repository.AddEventAsync(e, cancellation);
     }
 
     async Task<EventOutputData> IEventService.DeleteEventAsync(Guid id, CancellationToken cancellation)
     {
         await appAuthorization.AuthorizeAsync(this, Policy.DeleteEvent, cancellation);
 
-        if (await repository.DeleteEventAsync(id, cancellation) is Event e)
-            return e.ToOutputData();
+        if (await repository.DeleteEventAsync(id, cancellation) is EventOutputData e)
+            return e;
 
         throw new EventNotFoundException(id, nameof(id));
     }
 
-    async Task<PaginateResult<EventOutputData>> IEventService.GetEvents(FilterParams? filterParams, PageParams pageParams, CancellationToken cancellation)
+    async Task<PaginateResult<EventOutputData>> IEventService.GetEventsAsync(FilterParams? filterParams, PageParams pageParams, CancellationToken cancellation)
     {
         await appAuthorization.AuthorizeAsync(this, Policy.GetEvents, cancellation);
 
@@ -87,8 +86,8 @@ public class EventService(
     {
         await appAuthorization.AuthorizeAsync(this, Policy.GetEvents, cancellation);
 
-        if (await repository.GetEventAsync(id, cancellation) is Event e)
-            return e.ToOutputData();
+        if (await repository.GetEventAsync(id, cancellation) is EventOutputData e)
+            return e;
 
         throw new EventNotFoundException(id, nameof(id));
     }
@@ -97,12 +96,14 @@ public class EventService(
     {
         await appAuthorization.AuthorizeAsync(this, Policy.ModifyEvent, cancellation);
 
-        if (await repository.GetEventAsync(id, cancellation) is Event e)
-        {
-            data.Update(e);
-            await repository.UpdateEventAsync(e, cancellation);
-            return e.ToOutputData();
-        }
+        if (await repository.UpdateEventAsync(id, e => data.Update(e), cancellation) is EventOutputData updated)
+            return updated;
+
         throw new EventNotFoundException(id, nameof(id));
     }
+
+    async Task<IEnumerable<EventOutputData>> IEventService.GetTopEventsAsync(int count, CancellationToken cancellation)
+        => await repository
+            .GetTopEventsByFillRate(count, cancellation)
+            .ToListAsync(cancellation);
 }

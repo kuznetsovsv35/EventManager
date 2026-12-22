@@ -22,7 +22,7 @@ public static partial class DependencyInjection
             .AddSingleton<ISyncContextFactory, SyncContextFactory>()
             .AddSingleton<IBookingServiceNotifier, BookingServiceNotifier>()
             .AddBackgroundServices()
-            .ConfigureKafka(config)
+            .ConfigureKafka()
             .AddControllers().ConfigureJsonSerializer().Services
             .AddHealthChecks()
             .AddNpgSql(config.GetConnectionString("Default")!).Services;

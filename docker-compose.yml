@@ -18,6 +18,17 @@ services:
       timeout: 10s
       retries: 10
 
+  redis:
+    image: redis:7.2-alpine
+    container_name: eventapi-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
   users-db:
     image: postgres:16
     container_name: eventapi-users-db
@@ -106,6 +117,12 @@ services:
       Jwt__AccessTokenExpiredAfter: "15"
       Jwt__RefreshTokenExpiredAfter: "7"
       Jwt__SigningKey: "super-secret-key-min-32-characters!!"
+      Cache__Redis__ConnectionString: "redis:6379"
+      Cache__Redis__ConnectTimeoutMilliseconds: 1000
+      Cache__Redis__ConnectRetry: 1
+      Cache__Redis__DefaultTtlSeconds: 5
+      Cache__EventsService__EventTtlSeconds: 300
+      Cache__EventsService__TopEventsTtlSeconds: 60
     depends_on:
       events-db: { condition: service_healthy }
       kafka: { condition: service_healthy }

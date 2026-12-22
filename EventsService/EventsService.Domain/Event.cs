@@ -46,6 +46,11 @@ public class Event
     public int AvailableSeats => TotalSeats - ReservedSeats;
 
     /// <summary>
+    /// Заполняемость (рассчитывается на стороне БД)
+    /// </summary>
+    public decimal FillRate { get; private set; }
+
+    /// <summary>
     /// Попытка забронировать места.
     /// </summary>
     /// <param name="count"></param>
